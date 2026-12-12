@@ -6,6 +6,22 @@ import 'package:test/test.dart';
 import '../../helpers/mock_adapter.dart';
 
 void main() {
+  void answerInOrder(MockHttpClientAdapter adapter, List<Object> answers) {
+    final queue = [...answers];
+    when(anyFetch(adapter)).thenAnswer((invocation) async {
+      final options = invocation.positionalArguments.first as RequestOptions;
+      return switch (queue.removeAt(0)) {
+        final DioException Function(RequestOptions) error => throw error(
+          options,
+        ),
+        final answer => answer as ResponseBody,
+      };
+    });
+  }
+
+  DioException connectionError(RequestOptions options) =>
+      DioException.connectionError(requestOptions: options, reason: 'offline');
+
   group('RetryInterceptor', () {
     late MockHttpClientAdapter adapter;
     late Dio dio;
@@ -26,29 +42,8 @@ void main() {
       );
     });
 
-    /// Answers each request with the next of [answers]: a [ResponseBody], or
-    /// a function that builds the error for the request, as adapters do.
-    void answerInOrder(List<Object> answers) {
-      final queue = [...answers];
-      when(anyFetch(adapter)).thenAnswer((invocation) async {
-        final options = invocation.positionalArguments.first as RequestOptions;
-        return switch (queue.removeAt(0)) {
-          final DioException Function(RequestOptions) error => throw error(
-            options,
-          ),
-          final answer => answer as ResponseBody,
-        };
-      });
-    }
-
-    DioException connectionError(RequestOptions options) =>
-        DioException.connectionError(
-          requestOptions: options,
-          reason: 'offline',
-        );
-
     test('retries a 5xx answer and returns the next success', () async {
-      answerInOrder([
+      answerInOrder(adapter, [
         jsonBody(null, statusCode: 503),
         jsonBody({'ok': true}),
       ]);
@@ -61,19 +56,23 @@ void main() {
     });
 
     test('retries a 429 answer', () async {
-      answerInOrder([jsonBody(null, statusCode: 429), jsonBody('ok')]);
+      answerInOrder(adapter, [jsonBody(null, statusCode: 429), jsonBody('ok')]);
 
       expect((await dio.get<Object?>('pokemon')).data, 'ok');
     });
 
     test('retries a connection error', () async {
-      answerInOrder([connectionError, jsonBody('ok')]);
+      answerInOrder(adapter, [connectionError, jsonBody('ok')]);
 
       expect((await dio.get<Object?>('pokemon')).data, 'ok');
     });
 
     test('gives up after two retries, doubling the wait', () async {
-      answerInOrder([connectionError, connectionError, connectionError]);
+      answerInOrder(adapter, [
+        connectionError,
+        connectionError,
+        connectionError,
+      ]);
 
       await expectLater(
         dio.get<Object?>('pokemon'),
@@ -93,7 +92,7 @@ void main() {
     });
 
     test('does not retry a 4xx answer', () async {
-      answerInOrder([jsonBody(null, statusCode: 404)]);
+      answerInOrder(adapter, [jsonBody(null, statusCode: 404)]);
 
       await expectLater(
         dio.get<Object?>('pokemon'),
@@ -103,7 +102,7 @@ void main() {
     });
 
     test('does not retry a request other than GET', () async {
-      answerInOrder([jsonBody(null, statusCode: 503)]);
+      answerInOrder(adapter, [jsonBody(null, statusCode: 503)]);
 
       await expectLater(
         dio.post<Object?>('pokemon'),
@@ -113,7 +112,7 @@ void main() {
     });
 
     test('does not retry a cancelled request', () async {
-      answerInOrder([
+      answerInOrder(adapter, [
         (RequestOptions options) => DioException.requestCancelled(
           requestOptions: options,
           reason: 'cancelled',

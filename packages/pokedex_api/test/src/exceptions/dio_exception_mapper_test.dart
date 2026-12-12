@@ -4,19 +4,18 @@ import 'package:pokedex_api/src/exceptions/dio_exception_mapper.dart';
 import 'package:test/test.dart';
 
 void main() {
-  group('DioExceptionMapper', () {
+  DioException exception(DioExceptionType type, {int? statusCode}) {
     final options = RequestOptions(path: 'pokemon');
+    return DioException(
+      requestOptions: options,
+      type: type,
+      response: statusCode == null
+          ? null
+          : Response<void>(requestOptions: options, statusCode: statusCode),
+    );
+  }
 
-    DioException exception(DioExceptionType type, {int? statusCode}) {
-      return DioException(
-        requestOptions: options,
-        type: type,
-        response: statusCode == null
-            ? null
-            : Response<void>(requestOptions: options, statusCode: statusCode),
-      );
-    }
-
+  group('DioExceptionMapper', () {
     const networkTypes = [
       DioExceptionType.connectionTimeout,
       DioExceptionType.sendTimeout,

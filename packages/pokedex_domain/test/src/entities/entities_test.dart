@@ -28,6 +28,11 @@ void main() {
     abilities: [PokemonAbility(name: 'static', isHidden: isHidden)],
   );
 
+  PokemonPage page({int id = 25, bool hasMore = true}) => PokemonPage(
+    items: [summary(id: id)],
+    hasMore: hasMore,
+  );
+
   group('PokemonSummary', () {
     test('compares by value', () {
       expect(summary(), summary());
@@ -39,11 +44,6 @@ void main() {
 
   group('PokemonPage', () {
     test('compares by value', () {
-      PokemonPage page({int id = 25, bool hasMore = true}) => PokemonPage(
-        items: [summary(id: id)],
-        hasMore: hasMore,
-      );
-
       expect(page(), page());
       expect(page(), isNot(page(id: 26)));
       expect(page(), isNot(page(hasMore: false)));

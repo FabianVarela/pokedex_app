@@ -11,6 +11,10 @@ void main() {
       expect(const NetworkFailure(), isNot(const CacheFailure()));
     });
 
+    test('has no fields beyond its type', () {
+      expect(const NetworkFailure().props, isEmpty);
+    });
+
     test('ServerFailure compares by status code', () {
       expect(
         const ServerFailure(statusCode: 500),
