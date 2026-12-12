@@ -1,0 +1,24 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Primitive colors of the Pokédex palette.
+///
+/// They have no meaning on their own: `AppColors` gives them a role for each
+/// theme, and widgets only read the roles.
+abstract final class ColorTokens {
+  static const pokedexRed = Color(0xFFDC0A2D);
+  static const pokedexRedDark = Color(0xFFB00824);
+
+  static const white = Color(0xFFFFFFFF);
+  static const gray50 = Color(0xFFEFEFEF);
+  static const gray100 = Color(0xFFE0E0E0);
+  static const gray500 = Color(0xFF666666);
+  static const gray900 = Color(0xFF212121);
+  static const black = Color(0xFF000000);
+
+  static const night50 = Color(0xFFF2F2F2);
+  static const night300 = Color(0xFFB3B3B3);
+  static const night600 = Color(0xFF3A3A3A);
+  static const night700 = Color(0xFF2A2A2A);
+  static const night800 = Color(0xFF1E1E1E);
+  static const night900 = Color(0xFF121212);
+}
