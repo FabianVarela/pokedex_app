@@ -1,0 +1,31 @@
+import 'package:drift/drift.dart';
+import 'package:pokedex_storage/src/database/json_converter.dart';
+import 'package:pokedex_storage/src/database/tables.dart';
+
+part 'pokedex_database.g.dart';
+
+@DriftDatabase(tables: [ListEntries, ListPages, PokemonDetails, Favorites])
+class PokedexDatabase extends _$PokedexDatabase {
+  new(super.e);
+
+  /// Raise it with every change to the tables.
+  @override
+  int get schemaVersion => 1;
+
+  /// The tables that only hold data the API can send again.
+  List<TableInfo<Table, Object?>> get cacheTables => [
+    listEntries,
+    listPages,
+    pokemonDetails,
+  ];
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (migrator, from, to) async {
+      for (final table in cacheTables) {
+        await migrator.deleteTable(table.actualTableName);
+        await migrator.createTable(table);
+      }
+    },
+  );
+}
