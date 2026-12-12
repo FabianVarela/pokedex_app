@@ -1,0 +1,15 @@
+name: pokedex_domain
+description: "Domain layer of the Pokédex: entities, failures and repository contracts."
+version: 0.1.0+1
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  equatable: ^3.0.0
+
+dev_dependencies:
+  test: ^1.32.0
+  very_good_analysis: ^11.1.0
