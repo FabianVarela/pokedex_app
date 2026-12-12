@@ -43,37 +43,46 @@ void main() {
     });
 
     test('retries a 5xx answer and returns the next success', () async {
+      // Arrange
       answerInOrder(adapter, [
         jsonBody(null, statusCode: 503),
         jsonBody({'ok': true}),
       ]);
 
+      // Act
       final response = await dio.get<Object?>('pokemon');
 
+      // Assert
       expect(response.data, {'ok': true});
       verify(anyFetch(adapter)).called(2);
       expect(delays, [const Duration(milliseconds: 400)]);
     });
 
     test('retries a 429 answer', () async {
+      // Arrange
       answerInOrder(adapter, [jsonBody(null, statusCode: 429), jsonBody('ok')]);
 
+      // Act & Assert
       expect((await dio.get<Object?>('pokemon')).data, 'ok');
     });
 
     test('retries a connection error', () async {
+      // Arrange
       answerInOrder(adapter, [connectionError, jsonBody('ok')]);
 
+      // Act & Assert
       expect((await dio.get<Object?>('pokemon')).data, 'ok');
     });
 
     test('gives up after two retries, doubling the wait', () async {
+      // Arrange
       answerInOrder(adapter, [
         connectionError,
         connectionError,
         connectionError,
       ]);
 
+      // Act & Assert
       await expectLater(
         dio.get<Object?>('pokemon'),
         throwsA(
@@ -92,8 +101,10 @@ void main() {
     });
 
     test('does not retry a 4xx answer', () async {
+      // Arrange
       answerInOrder(adapter, [jsonBody(null, statusCode: 404)]);
 
+      // Act & Assert
       await expectLater(
         dio.get<Object?>('pokemon'),
         throwsA(isA<DioException>()),
@@ -102,8 +113,10 @@ void main() {
     });
 
     test('does not retry a request other than GET', () async {
+      // Arrange
       answerInOrder(adapter, [jsonBody(null, statusCode: 503)]);
 
+      // Act & Assert
       await expectLater(
         dio.post<Object?>('pokemon'),
         throwsA(isA<DioException>()),
@@ -112,6 +125,7 @@ void main() {
     });
 
     test('does not retry a cancelled request', () async {
+      // Arrange
       answerInOrder(adapter, [
         (RequestOptions options) => DioException.requestCancelled(
           requestOptions: options,
@@ -119,6 +133,7 @@ void main() {
         ),
       ]);
 
+      // Act & Assert
       await expectLater(
         dio.get<Object?>('pokemon'),
         throwsA(isA<DioException>()),

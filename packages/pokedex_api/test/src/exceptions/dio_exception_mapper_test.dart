@@ -25,6 +25,7 @@ void main() {
     ];
     for (final type in networkTypes) {
       test('maps $type to a network exception', () {
+        // Act & Assert
         expect(
           exception(type).toPokeApiException(),
           isA<PokeApiNetworkException>(),
@@ -33,6 +34,7 @@ void main() {
     }
 
     test('maps a 404 to a not found exception', () {
+      // Act & Assert
       expect(
         exception(.badResponse, statusCode: 404).toPokeApiException(),
         isA<PokeApiNotFoundException>(),
@@ -40,6 +42,7 @@ void main() {
     });
 
     test('maps any other bad response to a server exception', () {
+      // Act & Assert
       expect(
         exception(.badResponse, statusCode: 503).toPokeApiException(),
         isA<PokeApiServerException>().having(
@@ -57,6 +60,7 @@ void main() {
     ];
     for (final type in unknownTypes) {
       test('maps $type to an unknown exception', () {
+        // Act & Assert
         expect(
           exception(type).toPokeApiException(),
           isA<PokeApiUnknownException>(),

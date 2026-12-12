@@ -6,6 +6,7 @@ import '../../helpers/fixtures.dart';
 void main() {
   group('PokemonDetailResponse.fromJson', () {
     test('reads the fields the app uses, sorted by slot', () {
+      // Act & Assert
       expect(
         PokemonDetailResponse.fromJson(Fixtures.pokemonDetail()),
         const PokemonDetailResponse(
@@ -30,20 +31,25 @@ void main() {
     });
 
     test('leaves the optional fields null when they are missing', () {
+      // Arrange
       final json = Fixtures.pokemonDetail()
         ..['base_experience'] = null
         ..['sprites'] = <String, Object?>{'front_default': null};
 
+      // Act
       final response = PokemonDetailResponse.fromJson(json);
 
+      // Assert
       expect(response.baseExperience, isNull);
       expect(response.spriteUrl, isNull);
       expect(response.artworkUrl, isNull);
     });
 
     test('throws a FormatException when a required field is missing', () {
+      // Arrange
       final json = Fixtures.pokemonDetail()..remove('height');
 
+      // Act & Assert
       expect(() => PokemonDetailResponse.fromJson(json), throwsFormatException);
     });
 
@@ -60,8 +66,10 @@ void main() {
     };
     for (final MapEntry(:key, :value) in invalidItems.entries) {
       test('throws a FormatException when an item of $key is invalid', () {
+        // Arrange
         final json = Fixtures.pokemonDetail()..[key] = [value];
 
+        // Act & Assert
         expect(
           () => PokemonDetailResponse.fromJson(json),
           throwsFormatException,
@@ -70,6 +78,7 @@ void main() {
     }
 
     test('throws a FormatException when an item has no slot', () {
+      // Arrange
       final json = Fixtures.pokemonDetail()
         ..['types'] = [
           {
@@ -77,6 +86,7 @@ void main() {
           },
         ];
 
+      // Act & Assert
       expect(() => PokemonDetailResponse.fromJson(json), throwsFormatException);
     });
   });

@@ -35,6 +35,7 @@ void main() {
 
   group('PokemonSummary', () {
     test('compares by value', () {
+      // Act & Assert
       expect(summary(), summary());
       expect(summary(), isNot(summary(id: 26)));
       expect(summary(), isNot(summary(name: 'raichu')));
@@ -44,6 +45,7 @@ void main() {
 
   group('PokemonPage', () {
     test('compares by value', () {
+      // Act & Assert
       expect(page(), page());
       expect(page(), isNot(page(id: 26)));
       expect(page(), isNot(page(hasMore: false)));
@@ -52,10 +54,12 @@ void main() {
 
   group('PokemonDetail', () {
     test('compares by value', () {
+      // Act & Assert
       expect(detail(), detail());
     });
 
     test('differs when any of its data differs', () {
+      // Arrange
       final others = [
         detail(pokemon: summary(id: 26)),
         detail(artworkUrl: null),
@@ -67,6 +71,7 @@ void main() {
         detail(isHidden: true),
       ];
 
+      // Act & Assert
       for (final other in others) {
         expect(other, isNot(detail()));
       }

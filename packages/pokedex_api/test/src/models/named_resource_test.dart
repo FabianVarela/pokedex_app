@@ -4,6 +4,7 @@ import 'package:test/test.dart';
 void main() {
   group('NamedResource.fromJson', () {
     test('takes the id from the end of the url', () {
+      // Act & Assert
       expect(
         NamedResource.fromJson(const {
           'name': 'pikachu',
@@ -14,6 +15,7 @@ void main() {
     });
 
     test('accepts a url without a trailing slash', () {
+      // Act & Assert
       expect(
         NamedResource.fromJson(const {
           'name': 'clefable-mega',
@@ -24,6 +26,7 @@ void main() {
     });
 
     test('throws a FormatException when the url has no id', () {
+      // Act & Assert
       expect(
         () => NamedResource.fromJson(const {
           'name': 'pikachu',
@@ -34,6 +37,7 @@ void main() {
     });
 
     test('throws a FormatException when a field is missing', () {
+      // Act & Assert
       expect(
         () => NamedResource.fromJson(const {'name': 'pikachu'}),
         throwsFormatException,
