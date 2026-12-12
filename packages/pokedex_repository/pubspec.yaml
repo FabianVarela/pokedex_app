@@ -1,0 +1,22 @@
+name: pokedex_repository
+description: "Repositories of the Pokédex: API and offline cache behind the domain contracts."
+version: 0.1.0+1
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+  flutter: ^3.50.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  pokedex_api: any
+  pokedex_domain: any
+  pokedex_storage: any
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  mocktail: ^1.0.5
+  very_good_analysis: ^11.1.0
