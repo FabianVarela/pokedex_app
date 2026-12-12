@@ -1,0 +1,17 @@
+name: pokedex_api
+description: "PokéAPI client: Dio, interceptors and response models."
+version: 0.1.0+1
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  dio: ^5.11.1
+  equatable: ^3.0.0
+
+dev_dependencies:
+  mocktail: ^1.0.5
+  test: ^1.32.0
+  very_good_analysis: ^11.1.0
