@@ -1,4 +1,4 @@
-import 'package:pokedex_app/app/extensions/extensions.dart';
+import 'package:pokedex_app/app/responsive/responsive.dart';
 import 'package:pokedex_app/l10n/l10n.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';
 
@@ -22,7 +22,7 @@ class _RefreshButtonState extends State<RefreshButton> {
 
   @override
   Widget build(BuildContext context) {
-    if (!context.isMousePlatform) return const SizedBox.shrink();
+    if (!currentDevice.usesMouse) return const SizedBox.shrink();
 
     return IconButton(
       tooltip: context.l10n.refreshTooltip,
