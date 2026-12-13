@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pokedex_app/app/cubit/cubit.dart';
 import 'package:pokedex_app/app/dependencies/app_dependencies.dart';
 import 'package:pokedex_app/app/router/app_router.dart';
 import 'package:pokedex_app/features/favorites/favorites.dart';
-import 'package:pokedex_app/features/theme/theme.dart';
 import 'package:pokedex_app/l10n/l10n.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';
@@ -26,6 +26,7 @@ class AppView extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => ThemeCubit()),
+        BlocProvider(create: (_) => LanguageCubit()),
         BlocProvider(
           create: (context) {
             return FavoritesCubit(
@@ -62,7 +63,8 @@ class _PokedexMaterialAppState extends State<_PokedexMaterialApp> {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: context.watch<ThemeCubit>().state,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      locale: context.watch<LanguageCubit>().state.locale,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: _router,
     );
