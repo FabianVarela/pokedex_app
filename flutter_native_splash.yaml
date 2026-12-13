@@ -1,0 +1,20 @@
+# The splash screen of every flavor, in the system's light or dark mode: a
+# white Poké Ball on Pokédex red, or a red one on the night gray of the dark
+# theme. Regenerate it with:
+#   dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#DC0A2D"
+  image: assets/splash/splash.png
+  color_dark: "#121212"
+  image_dark: assets/splash/splash_dark.png
+
+  android_12:
+    color: "#DC0A2D"
+    image: assets/splash/splash_android12.png
+    color_dark: "#121212"
+    image_dark: assets/splash/splash_android12_dark.png
+
+  android: true
+  ios: true
+  web: true
+  web_image_mode: center
