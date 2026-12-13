@@ -309,19 +309,29 @@ with no ignores.
 
 ## Next Steps 🔭
 
-The goal is an app that feels like a real Pokédex: it looks like the device, opens like it and talks. In order of
-priority, from the cheapest change on what exists to the largest new feature:
+The goal is an app that feels like a real Pokédex: it looks like the device, opens like it, speaks your language and
+talks. In order of priority, from the cheapest change on what exists to the largest new feature, and last what it needs
+to run in production:
 
 1. **Foldables.** A foldable phone opens like the Pokédex does: the Pokémon on one half and its data on the other.
    _How:_ use `FoldSplitView` from [`duo_kit`](https://pub.dev/packages/duo_kit) in `ListDetailShell`, and read
    `FoldGeometry` instead of `MediaQuery` in `ResponsiveContext`, so the breakpoints count the space on each side of the
    hinge.
-2. **Pokédex device design.** The red shell, the lens and lights, and the data on inset screens. _How:_ a skin over the
+2. **A Pokédex in your language that speaks.** Names, category ("Mouse Pokémon") and Pokédex entry in the language of
+   the app, read aloud from the detail, with a button for the cry of the Pokémon. _How:_
+    - **Texts:** the `pokemon-species` endpoint of PokéAPI has them per language; they are stored in Drift by language,
+      so the search also finds the localized names offline.
+    - **Voice:** a play button reads the entry with the system voice through
+      [flutter_tts](https://pub.dev/packages/flutter_tts), with no model to download; the assistant's voice replaces it
+      later.
+    - **Cry:** PokéAPI links each cry (`cries.latest`, `cries.legacy`), cached like the images. They are `.ogg` files,
+      which iOS does not play natively, so they would be converted or played with a decoder of its own.
+3. **Pokédex device design.** The red shell, the lens and lights, and the data on inset screens. _How:_ a skin over the
    same design tokens in `pokedex_ui` (new `AppColors` and decorations as theme extensions), so the screens and their
    tests stay the same.
-3. **Pokédex assistant.** Describes each Pokémon, answers questions and finds one by description ("blue turtle with
-   cannons"), aloud and by voice. _How:_ a `pokedex_assistant` package with [genkit](https://pub.dev/packages/genkit)
-   in hybrid mode:
+4. **Pokédex assistant.** Describes each Pokémon, answers questions, finds one by description ("blue turtle with
+   cannons") or by a photo of a figure or a card, aloud and by voice. _How:_ a `pokedex_assistant` package with
+   [genkit](https://pub.dev/packages/genkit) in hybrid mode:
     - **Models:** Gemini in the cloud through [genkit_firebase_ai](https://pub.dev/packages/genkit_firebase_ai) (no
       backend, no model to download) and Gemma on the device through
       [genkit_flutter_edge_ai](https://pub.dev/packages/genkit_flutter_edge_ai), downloaded only if the user wants
@@ -330,8 +340,19 @@ priority, from the cheapest change on what exists to the largest new feature:
     - **Our data:** GenKit tools read `PokemonRepository`, and a RAG index of the stored
       Pokémon [flutter_edge_ai_rag](https://pub.dev/packages/flutter_edge_ai_rag) with `sqlite-vec` grounds the answers
       and powers search by description.
+    - **Camera:** both models are multimodal, so a photo goes to the same router and the Pokémon it recognizes is looked
+      up in the RAG index.
     - **Voice and UI:** [flutter_edge_ai_speech](https://pub.dev/packages/flutter_edge_ai_speech), and
       [mediapipe_audio](https://pub.dev/packages/mediapipe_audio) on the web; answers as native cards through A2UI.
+5. **Ready for production.** Know what fails and ship safely. _How:_
+    - **Errors and performance:** [sentry_flutter](https://pub.dev/packages/sentry_flutter), which covers mobile,
+      desktop and the web without tying the app to Firebase, wired in `bootstrap` next to `FlutterError.onError` and the
+      `BlocObserver`.
+    - **Logs:** the [logging](https://pub.dev/packages/logging) API in every layer, sent to Sentry as breadcrumbs, so a
+      crash report shows what happened before it.
+    - **CI/CD:** GitHub Actions, already testing every package, plus fastlane to sign and publish to the stores, and
+      [shorebird_code_push](https://pub.dev/packages/shorebird_code_push) for fixes in Dart code without a store
+      release.
 
 ---
 
