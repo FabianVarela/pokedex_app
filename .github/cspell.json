@@ -43,6 +43,8 @@
     "stts",
     "mediapipe",
     "fabianvarela",
-    "Skwasm"
+    "Skwasm",
+    "Genkit",
+    "genkit"
   ]
 }
