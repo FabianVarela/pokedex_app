@@ -12,6 +12,7 @@ workspace:
 
 dependencies:
   bloc: ^9.2.2
+  cupertino_ui: ^1.1.8
   dio: ^5.11.1
   equatable: ^3.0.0
   flutter:
