@@ -1,5 +1,5 @@
 import 'package:go_router/go_router.dart';
-import 'package:pokedex_app/app/router/app_router.dart';
+import 'package:pokedex_app/app/router/app_routes.dart';
 import 'package:pokedex_app/l10n/l10n.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';
 
@@ -16,7 +16,7 @@ class NotFoundPage extends StatelessWidget {
         title: context.l10n.notFoundPageTitle,
         message: context.l10n.notFoundPageMessage,
         actionLabel: context.l10n.goHomeButton,
-        onAction: () => context.go(AppRouter.home),
+        onAction: () => context.go(AppRoutes.home),
       ),
     );
   }
