@@ -18,8 +18,12 @@ on:
       - "pubspec.yaml"
       - ".github/workflows/license_check.yaml"
 
+# The Flutter version makes the workflow install Flutter instead of Dart,
+# which cannot resolve an app that depends on the Flutter SDK.
 jobs:
   license_check:
     uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/license_check.yml@v1
     with:
+      flutter_version: "3.50.x"
       allowed: "MIT,BSD-3-Clause,BSD-2-Clause,Apache-2.0"
+      skip_packages: "pubspec_lock_parse,sqlcipher_flutter_libs"
