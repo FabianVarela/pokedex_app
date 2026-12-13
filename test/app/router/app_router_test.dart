@@ -1,40 +1,126 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pokedex_app/app/router/app_router.dart';
-import 'package:pokedex_app/app/view/not_found_page.dart';
+import 'package:pokedex_app/app/widgets/select_pokemon_view.dart';
+import 'package:pokedex_app/features/favorites/favorites.dart';
+import 'package:pokedex_app/features/not_found/not_found.dart';
+import 'package:pokedex_app/features/pokemon_detail/pokemon_detail.dart';
 import 'package:pokedex_app/features/pokemon_list/pokemon_list.dart';
+import 'package:pokedex_domain/pokedex_domain.dart';
+import 'package:pokedex_ui/pokedex_ui.dart';
 
 import '../../helpers/helpers.dart';
 
 void main() {
   late MockPokemonRepository repository;
 
+  Future<void> pumpRouter(
+    WidgetTester tester, {
+    String initialLocation = '/',
+    Size size = const Size(400, 800),
+  }) async {
+    await tester.pumpRouterApp(
+      AppRouter.create(initialLocation: initialLocation),
+      dependencies: TestDependencies(pokemonRepository: repository),
+      size: size,
+    );
+    await tester.pump();
+  }
+
+  Future<void> settleTransition(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+  }
+
   setUp(() {
     repository = MockPokemonRepository();
-    when(() => repository.getPage(offset: 0, limit: 30))
+    when(
+      () => repository.getPage(
+        offset: any(named: 'offset'),
+        limit: any(named: 'limit'),
+      ),
+    ).thenAnswer((_) => Stream.value(Right(page([1, 25], hasMore: false))));
+    when(() => repository.getDetail(id: any(named: 'id')))
         .thenAnswer((_) => const Stream.empty());
   });
 
   group('AppRouter', () {
     testWidgets('opens the list at the root', (tester) async {
       // Act
-      await tester.pumpRouterApp(
-        AppRouter.create(),
-        dependencies: TestDependencies(pokemonRepository: repository),
-      );
+      await pumpRouter(tester);
 
       // Assert
-      expect(find.byType(PokemonListPage), findsOneWidget);
+      expect(find.byType(PokemonListView), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('uses a navigation rail beyond phones', (tester) async {
+      // Act
+      await pumpRouter(tester, size: const Size(768, 1024));
+
+      // Assert
+      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+    });
+
+    testWidgets('switches to the favorites tab', (tester) async {
+      // Arrange
+      await pumpRouter(tester);
+
+      // Act
+      await tester.tap(find.text('Favorites'));
+      await settleTransition(tester);
+
+      // Assert
+      expect(find.byType(FavoritesView), findsOneWidget);
+      expect(find.byType(PokemonListView), findsNothing);
+    });
+
+    testWidgets('keeps the open detail when the tab comes back', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpRouter(tester, initialLocation: '/pokemon/25');
+      await tester.tap(find.text('Favorites'));
+      await settleTransition(tester);
+
+      // Act
+      await tester.tap(find.text('Pokédex'));
+      await settleTransition(tester);
+
+      // Assert
+      expect(find.byType(PokemonDetailPage), findsOneWidget);
+    });
+
+    testWidgets('goes back to the list when the open tab is tapped', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpRouter(tester, initialLocation: '/pokemon/25');
+
+      // Act
+      await tester.tap(find.text('Pokédex'));
+      await settleTransition(tester);
+
+      // Assert
+      expect(find.byType(PokemonDetailPage), findsNothing);
+      expect(find.byType(PokemonListView), findsOneWidget);
+    });
+
+    testWidgets('opens a detail from the favorites tab', (tester) async {
+      // Act
+      await pumpRouter(tester, initialLocation: '/favorites/pokemon/25');
+
+      // Assert
+      expect(find.byType(PokemonDetailPage), findsOneWidget);
+      verify(() => repository.getDetail(id: 25)).called(1);
     });
 
     testWidgets('shows the not found page for an unknown address', (
       tester,
     ) async {
       // Act
-      await tester.pumpRouterApp(
-        AppRouter.create(initialLocation: '/missingno'),
-        dependencies: TestDependencies(pokemonRepository: repository),
-      );
+      await pumpRouter(tester, initialLocation: '/missingno');
 
       // Assert
       expect(find.byType(NotFoundPage), findsOneWidget);
@@ -45,18 +131,67 @@ void main() {
       tester,
     ) async {
       // Arrange
-      await tester.pumpRouterApp(
-        AppRouter.create(initialLocation: '/missingno'),
-        dependencies: TestDependencies(pokemonRepository: repository),
-      );
+      await pumpRouter(tester, initialLocation: '/missingno');
 
       // Act
       await tester.tap(find.text('Go to the Pokédex'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await settleTransition(tester);
 
       // Assert
-      expect(find.byType(PokemonListPage), findsOneWidget);
+      expect(find.byType(PokemonListView), findsOneWidget);
+    });
+
+    testWidgets('opens the detail from a link', (tester) async {
+      // Act
+      await pumpRouter(tester, initialLocation: '/pokemon/25');
+
+      // Assert
+      expect(find.byType(PokemonDetailPage), findsOneWidget);
+      expect(find.byType(PokemonListView), findsNothing);
+      verify(() => repository.getDetail(id: 25)).called(1);
+    });
+
+    for (final address in ['/pokemon/0', '/pokemon/pikachu']) {
+      testWidgets('shows the not found page for $address', (tester) async {
+        // Act
+        await pumpRouter(tester, initialLocation: address);
+
+        // Assert
+        expect(find.byType(NotFoundPage), findsOneWidget);
+        expect(find.byType(PokemonDetailPage), findsNothing);
+      });
+    }
+
+    testWidgets('pushes the detail over the list on one pane', (tester) async {
+      // Arrange
+      await pumpRouter(tester);
+
+      // Act
+      await tester.tap(find.byType(PokemonCard).last);
+      await settleTransition(tester);
+
+      // Assert
+      expect(find.byType(PokemonDetailPage), findsOneWidget);
+      expect(find.byType(BackButton), findsOneWidget);
+    });
+
+    testWidgets('keeps the list beside the detail on two panes', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpRouter(tester, size: const Size(1280, 800));
+      expect(find.byType(SelectPokemonView), findsOneWidget);
+
+      // Act
+      await tester.tap(find.byType(PokemonCard).last);
+      await tester.pump();
+
+      // Assert
+      expect(find.byType(PokemonListView), findsOneWidget);
+      expect(find.byType(PokemonDetailPage), findsOneWidget);
+      expect(find.byType(SelectPokemonView), findsNothing);
+      final cards = tester.widgetList<PokemonCard>(find.byType(PokemonCard));
+      expect([for (final card in cards) card.isSelected], [false, true]);
     });
   });
 }
