@@ -86,6 +86,16 @@ very_good test --min-coverage 100 --test-randomize-ordering-seed random \
 very_good test --recursive
 ```
 
+End-to-end tests run the real app (PokéAPI, Drift and the image cache) on a simulator, an emulator or a device. They
+search a Pokémon and open it, and keep a favorite in its tab until it is removed:
+
+```sh
+flutter test integration_test --flavor development
+```
+
+On CI, they run on an Android emulator in the `e2e` workflow. For now it is disabled and only runs by hand from the
+Actions tab.
+
 To see the coverage report, use [lcov](https://github.com/linux-test-project/lcov):
 
 ```sh
@@ -293,6 +303,9 @@ with no ignores.
   the list-detail layout.
 - **Accessibility tests** run Flutter's guidelines (tap target size, labeled tap targets, text contrast) on every
   screen in both themes, and lay each one out with text at twice its size.
+- **End-to-end tests** with `integration_test` on the real app and API. Widgets are found by type and icon, not by
+  text, so they pass in any language. The iOS project sets no `FLUTTER_TARGET` per flavor, so `flutter test` can run
+  its own entry point.
 - Mocks with `mocktail`; tests follow Arrange-Act-Assert.
 - 100% coverage in the app and in every package, checked by CI on every push and pull request: one job for the app
   and one per package.
