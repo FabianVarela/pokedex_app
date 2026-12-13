@@ -10,11 +10,11 @@ part 'pokemon_list_state.dart';
 /// the stored page and then the remote one. Both replace the same slice of
 /// the list, so a page refreshed late never duplicates or reorders items.
 class PokemonListCubit extends Cubit<PokemonListState> {
-  new({required this._repository, this.pageSize = 30})
+  new({required this._repository, this._pageSize = 30})
     : super(const PokemonListState());
 
   final PokemonRepository _repository;
-  final int pageSize;
+  final int _pageSize;
 
   int _generation = 0;
 
@@ -52,15 +52,15 @@ class PokemonListCubit extends Cubit<PokemonListState> {
     }
   }
 
-  int get _pageCount => (state.items.length / pageSize).ceil();
+  int get _pageCount => (state.items.length / _pageSize).ceil();
 
   Future<void> _fetchPage(int pageIndex, {required bool forceRefresh}) async {
     final generation = _generation;
     var hasPage = false;
 
     final pages = _repository.getPage(
-      offset: pageIndex * pageSize,
-      limit: pageSize,
+      offset: pageIndex * _pageSize,
+      limit: _pageSize,
       forceRefresh: forceRefresh,
     );
 
@@ -81,16 +81,16 @@ class PokemonListCubit extends Cubit<PokemonListState> {
     PokemonPage page, {
     required bool isRefresh,
   }) {
-    final start = pageIndex * pageSize;
+    final start = pageIndex * _pageSize;
     final kept = isRefresh ? const <PokemonSummary>[] : state.items;
-    final isLastPage = start + pageSize >= kept.length;
+    final isLastPage = start + _pageSize >= kept.length;
 
     return state.copyWith(
       status: .success,
       items: [
         ...kept.take(start),
         ...page.items,
-        ...kept.skip(start + pageSize),
+        ...kept.skip(start + _pageSize),
       ],
       hasMore: isLastPage ? page.hasMore : state.hasMore,
       isLoadingMore: false,
