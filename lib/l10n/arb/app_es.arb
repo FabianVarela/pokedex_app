@@ -1,7 +1,24 @@
 {
     "@@locale": "es",
-    "counterAppBarTitle": "Contador",
-    "@counterAppBarTitle": {
-        "description": "Texto mostrado en la AppBar de la página del contador"
-    }
+    "appTitle": "Pokédex",
+    "searchHint": "Buscar por nombre o número",
+    "searchClearTooltip": "Limpiar búsqueda",
+    "themeToggleTooltip": "Cambiar entre tema claro y oscuro",
+    "retryButton": "Reintentar",
+    "listFailureTitle": "No se pudo cargar la Pokédex",
+    "listEmptyTitle": "No hay Pokémon para mostrar",
+    "loadMoreFailure": "No se pudieron cargar más Pokémon.",
+    "offlineBanner": "Sin conexión. Mostrando los Pokémon guardados.",
+    "searchEmptyTitle": "Sin resultados para \"{query}\"",
+    "searchEmptyMessage": "La búsqueda solo incluye los Pokémon ya cargados en este dispositivo.",
+    "searchFailureTitle": "La búsqueda falló",
+    "networkFailureMessage": "Revisa tu conexión e inténtalo de nuevo.",
+    "notFoundFailureMessage": "No existe en la Pokédex.",
+    "serverFailureMessage": "El servidor de la Pokédex tiene problemas. Inténtalo más tarde.",
+    "cacheFailureMessage": "No se pudieron leer los datos guardados en este dispositivo.",
+    "unexpectedFailureMessage": "Ocurrió algo inesperado. Inténtalo de nuevo.",
+    "notFoundPageTitle": "Página no encontrada",
+    "notFoundPageMessage": "Esta dirección no es parte de la Pokédex.",
+    "goHomeButton": "Ir a la Pokédex",
+    "listLoadingLabel": "Cargando Pokémon"
 }

@@ -1,7 +1,93 @@
 {
     "@@locale": "en",
-    "counterAppBarTitle": "Counter",
-    "@counterAppBarTitle": {
-        "description": "Text shown in the AppBar of the Counter Page"
+    "appTitle": "Pokédex",
+    "@appTitle": {
+        "description": "Name of the app, shown in the app bar and the browser tab"
+    },
+    "searchHint": "Search by name or number",
+    "@searchHint": {
+        "description": "Placeholder of the search field of the list"
+    },
+    "searchClearTooltip": "Clear search",
+    "@searchClearTooltip": {
+        "description": "Tooltip of the button that clears the search field"
+    },
+    "themeToggleTooltip": "Switch light and dark theme",
+    "@themeToggleTooltip": {
+        "description": "Tooltip of the button that switches the theme"
+    },
+    "retryButton": "Retry",
+    "@retryButton": {
+        "description": "Label of the buttons that try a failed load again"
+    },
+    "listFailureTitle": "The Pokédex could not be loaded",
+    "@listFailureTitle": {
+        "description": "Title shown when the first page of the list fails and nothing is stored"
+    },
+    "listEmptyTitle": "No Pokémon to show",
+    "@listEmptyTitle": {
+        "description": "Title shown when the API returns an empty list"
+    },
+    "loadMoreFailure": "More Pokémon could not be loaded.",
+    "@loadMoreFailure": {
+        "description": "Message at the end of the list when the next page fails"
+    },
+    "offlineBanner": "No connection. Showing saved Pokémon.",
+    "@offlineBanner": {
+        "description": "Banner shown when the data on screen comes from the device because the API is out of reach"
+    },
+    "searchEmptyTitle": "No results for \"{query}\"",
+    "@searchEmptyTitle": {
+        "description": "Title shown when a search finds nothing",
+        "placeholders": {
+            "query": {
+                "type": "String",
+                "example": "pikachu"
+            }
+        }
+    },
+    "searchEmptyMessage": "The search only covers the Pokémon already loaded on this device.",
+    "@searchEmptyMessage": {
+        "description": "Explains why a Pokémon may not be found: the API has no search, so it is local"
+    },
+    "searchFailureTitle": "The search failed",
+    "@searchFailureTitle": {
+        "description": "Title shown when the local search fails"
+    },
+    "networkFailureMessage": "Check your connection and try again.",
+    "@networkFailureMessage": {
+        "description": "Explains a failure caused by no connection or a timeout"
+    },
+    "notFoundFailureMessage": "It does not exist in the Pokédex.",
+    "@notFoundFailureMessage": {
+        "description": "Explains a failure because the requested Pokémon does not exist"
+    },
+    "serverFailureMessage": "The Pokédex server is having trouble. Try again later.",
+    "@serverFailureMessage": {
+        "description": "Explains a failure caused by an error of the server"
+    },
+    "cacheFailureMessage": "The data saved on this device could not be read.",
+    "@cacheFailureMessage": {
+        "description": "Explains a failure of the local storage"
+    },
+    "unexpectedFailureMessage": "Something unexpected happened. Try again.",
+    "@unexpectedFailureMessage": {
+        "description": "Explains any other failure"
+    },
+    "notFoundPageTitle": "Page not found",
+    "@notFoundPageTitle": {
+        "description": "Title of the page shown for an unknown address"
+    },
+    "notFoundPageMessage": "This address is not part of the Pokédex.",
+    "@notFoundPageMessage": {
+        "description": "Message of the page shown for an unknown address"
+    },
+    "goHomeButton": "Go to the Pokédex",
+    "@goHomeButton": {
+        "description": "Button that goes back to the list from the not found page"
+    },
+    "listLoadingLabel": "Loading Pokémon",
+    "@listLoadingLabel": {
+        "description": "Label read by screen readers while the list loads"
     }
 }
