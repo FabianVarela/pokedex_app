@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pokedex_api/pokedex_api.dart';
@@ -153,6 +155,32 @@ void main() {
       // Arrange
       when(() => storage.readPage(offset: 0, limit: 2))
           .thenThrow(Exception('disk error'));
+      answerRemotePage();
+
+      // Act
+      final events = await repository.getPage(offset: 0, limit: 2).toList();
+
+      // Assert
+      expect(events, [Right<Failure, PokemonPage>(domainPage())]);
+    });
+
+    test('fetches from the API when the storage does not answer', () async {
+      // Arrange
+      repository = CachedPokemonRepository(
+        client: client,
+        storage: storage,
+        storageTimeout: const Duration(milliseconds: 10),
+        clock: () => now,
+      );
+      when(() => storage.readPage(offset: 0, limit: 2))
+          .thenAnswer((_) => Completer<Cached<StoredPage>?>().future);
+      when(
+        () => storage.writePage(
+          offset: any(named: 'offset'),
+          limit: any(named: 'limit'),
+          page: any(named: 'page'),
+        ),
+      ).thenAnswer((_) => Completer<void>().future);
       answerRemotePage();
 
       // Act

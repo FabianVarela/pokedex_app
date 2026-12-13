@@ -27,8 +27,8 @@ knows all three. The cubits depend on the contracts, not on this implementation.
 
 - **Conflicts:** the remote data always wins and replaces what is stored. The API is read-only, so there are no local
   writes to reconcile.
-- **Storage as best effort:** if the database cannot be read or written, the data comes from the API alone. A broken
-  cache never leaves the app without data.
+- **Storage as best effort:** if the database cannot be read or written, or takes longer than 3 seconds, the data
+  comes from the API alone. A broken cache never leaves the app without data.
 - **Mapping:** decimeters and hectograms become meters and kilograms. Unknown types become `PokemonType.unknown` and
   unknown stats are dropped, so a change in the API does not break the app.
 

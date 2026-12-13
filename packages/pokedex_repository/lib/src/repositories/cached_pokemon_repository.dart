@@ -16,6 +16,7 @@ class CachedPokemonRepository implements PokemonRepository {
     required this._storage,
     this.pageTtl = const Duration(days: 1),
     this.detailTtl = const Duration(days: 7),
+    this.storageTimeout = const Duration(seconds: 3),
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
@@ -29,6 +30,11 @@ class CachedPokemonRepository implements PokemonRepository {
   /// How long a stored detail is shown without asking the API again. Details
   /// barely change, so it is longer than [pageTtl].
   final Duration detailTtl;
+
+  /// How long a read or a write of the storage may take before it is given
+  /// up and the data comes from the API alone. A database that never opens,
+  /// as on a web server missing the SQLite files, must not freeze the app.
+  final Duration storageTimeout;
 
   @override
   Stream<Either<Failure, PokemonPage>> getPage({
@@ -105,7 +111,7 @@ class CachedPokemonRepository implements PokemonRepository {
 
   Future<T?> _readSafely<T>(Future<T?> Function() read) async {
     try {
-      return await read();
+      return await read().timeout(storageTimeout);
     } on Exception {
       return null;
     }
@@ -113,7 +119,7 @@ class CachedPokemonRepository implements PokemonRepository {
 
   Future<void> _writeSafely(Future<void> Function() write) async {
     try {
-      await write();
+      await write().timeout(storageTimeout);
     } on Exception {
       return;
     }
