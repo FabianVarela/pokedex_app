@@ -14,6 +14,17 @@ void main() {
     return ModalRoute.of(tester.element(find.text('Screen')))!;
   }
 
+  Future<void> updatePage(
+    WidgetTester tester,
+    ScreenPage<void> Function(Widget child) page,
+  ) async {
+    for (final text in ['First', 'Second']) {
+      await tester.pumpApp(
+        Navigator(pages: [page(Text(text))], onDidRemovePage: (_) {}),
+      );
+    }
+  }
+
   group('ScreenPage', () {
     testWidgets(
       'slides like iOS on Apple platforms',
@@ -65,6 +76,41 @@ void main() {
         );
       },
     );
+
+    testWidgets(
+      'shows the new child when the page changes with the same key',
+      variant: const TargetPlatformVariant({.android, .iOS}),
+      (tester) async {
+        // Act
+        await updatePage(tester, (child) {
+          return ScreenPage(key: const ValueKey('page'), child: child);
+        });
+
+        // Assert
+        expect(find.text('Second'), findsOneWidget);
+        expect(find.text('First'), findsNothing);
+      },
+    );
+
+    testWidgets('shows the new child on the web and when not animated', (
+      tester,
+    ) async {
+      for (final animated in [true, false]) {
+        // Act
+        await updatePage(tester, (child) {
+          return ScreenPage(
+            key: ValueKey('page $animated'),
+            animated: animated,
+            isWeb: true,
+            child: child,
+          );
+        });
+
+        // Assert
+        expect(find.text('Second'), findsOneWidget);
+        expect(find.text('First'), findsNothing);
+      }
+    });
 
     testWidgets('shows up with no transition when not animated', (
       tester,

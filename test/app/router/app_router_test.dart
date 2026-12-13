@@ -200,5 +200,25 @@ void main() {
       final cards = tester.widgetList<PokemonCard>(find.byType(PokemonCard));
       expect([for (final card in cards) card.isSelected], [false, true]);
     });
+
+    testWidgets('changes the detail beside the list to another Pokémon', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpRouter(tester, size: const Size(1280, 800));
+      await tester.tap(find.byType(PokemonCard).first);
+      await tester.pump();
+
+      // Act
+      await tester.tap(find.byType(PokemonCard).last);
+      await tester.pump();
+
+      // Assert
+      final detail = tester.widget<PokemonDetailPage>(
+        find.byType(PokemonDetailPage),
+      );
+      expect(detail.id, 25);
+      verify(() => repository.getDetail(id: 25)).called(1);
+    });
   });
 }
