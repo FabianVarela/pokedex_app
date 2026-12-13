@@ -33,16 +33,20 @@ final class ScreenPage<T> extends Page<T> {
         settings: this,
         transitionDuration: Duration.zero,
         reverseTransitionDuration: Duration.zero,
-        pageBuilder: (_, _, _) => child,
+        pageBuilder: (context, _, _) => _pageChild(context),
       );
     }
-    if (isWeb) return _WebPageRoute<T>(settings: this, builder: (_) => child);
+    if (isWeb) return _WebPageRoute<T>(settings: this, builder: _pageChild);
 
     return switch (defaultTargetPlatform) {
       .iOS ||
-      .macOS => CupertinoPageRoute<T>(settings: this, builder: (_) => child),
-      _ => MaterialPageRoute<T>(settings: this, builder: (_) => child),
+      .macOS => CupertinoPageRoute<T>(settings: this, builder: _pageChild),
+      _ => MaterialPageRoute<T>(settings: this, builder: _pageChild),
     };
+  }
+
+  Widget _pageChild(BuildContext context) {
+    return (ModalRoute.settingsOf(context)! as ScreenPage<Object?>).child;
   }
 }
 

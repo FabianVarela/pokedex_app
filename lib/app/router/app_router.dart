@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pokedex_app/app/responsive/responsive.dart';
 import 'package:pokedex_app/app/router/app_routes.dart';
@@ -51,7 +52,10 @@ abstract final class AppRouter {
                           pageBuilder: (context, state) => ScreenPage<void>(
                             key: state.pageKey,
                             animated: !context.isLarge,
-                            child: PokemonDetailPage(id: _getId(state)!),
+                            child: PokemonDetailPage(
+                              key: ValueKey(state.matchedLocation),
+                              id: _getId(state)!,
+                            ),
                           ),
                         ),
                       ],
@@ -81,7 +85,10 @@ abstract final class AppRouter {
                           pageBuilder: (context, state) => ScreenPage<void>(
                             key: state.pageKey,
                             animated: !context.isLarge,
-                            child: PokemonDetailPage(id: _getId(state)!),
+                            child: PokemonDetailPage(
+                              key: ValueKey(state.matchedLocation),
+                              id: _getId(state)!,
+                            ),
                           ),
                         ),
                       ],
