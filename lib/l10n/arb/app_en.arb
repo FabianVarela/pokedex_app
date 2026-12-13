@@ -89,5 +89,219 @@
     "listLoadingLabel": "Loading Pokémon",
     "@listLoadingLabel": {
         "description": "Label read by screen readers while the list loads"
+    },
+    "detailFailureTitle": "This Pokémon could not be loaded",
+    "@detailFailureTitle": {
+        "description": "Text of the detail and favorites screens: detailFailureTitle"
+    },
+    "selectPokemonTitle": "Select a Pokémon",
+    "@selectPokemonTitle": {
+        "description": "Text of the detail and favorites screens: selectPokemonTitle"
+    },
+    "selectPokemonMessage": "Its details will show here.",
+    "@selectPokemonMessage": {
+        "description": "Text of the detail and favorites screens: selectPokemonMessage"
+    },
+    "aboutTitle": "About",
+    "@aboutTitle": {
+        "description": "Text of the detail and favorites screens: aboutTitle"
+    },
+    "baseStatsTitle": "Base stats",
+    "@baseStatsTitle": {
+        "description": "Text of the detail and favorites screens: baseStatsTitle"
+    },
+    "weightLabel": "Weight",
+    "@weightLabel": {
+        "description": "Text of the detail and favorites screens: weightLabel"
+    },
+    "heightLabel": "Height",
+    "@heightLabel": {
+        "description": "Text of the detail and favorites screens: heightLabel"
+    },
+    "abilitiesLabel": "Abilities",
+    "@abilitiesLabel": {
+        "description": "Text of the detail and favorites screens: abilitiesLabel"
+    },
+    "hiddenAbility": "{name} (hidden)",
+    "@hiddenAbility": {
+        "description": "An ability that only some Pokémon of the species have",
+        "placeholders": {
+            "name": {
+                "type": "String",
+                "example": "Lightning Rod"
+            }
+        }
+    },
+    "weightValue": "{kilograms} kg",
+    "@weightValue": {
+        "description": "A weight in kilograms",
+        "placeholders": {
+            "kilograms": {
+                "type": "double",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "heightValue": "{meters} m",
+    "@heightValue": {
+        "description": "A height in meters",
+        "placeholders": {
+            "meters": {
+                "type": "double",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "addFavoriteTooltip": "Add to favorites",
+    "@addFavoriteTooltip": {
+        "description": "Text of the detail and favorites screens: addFavoriteTooltip"
+    },
+    "removeFavoriteTooltip": "Remove from favorites",
+    "@removeFavoriteTooltip": {
+        "description": "Text of the detail and favorites screens: removeFavoriteTooltip"
+    },
+    "favoriteFailure": "The favorite could not be saved.",
+    "@favoriteFailure": {
+        "description": "Text of the detail and favorites screens: favoriteFailure"
+    },
+    "filterAll": "All",
+    "@filterAll": {
+        "description": "Text of the detail and favorites screens: filterAll"
+    },
+    "filterFavorites": "Favorites",
+    "@filterFavorites": {
+        "description": "Text of the detail and favorites screens: filterFavorites"
+    },
+    "favoritesEmptyTitle": "No favorites yet",
+    "@favoritesEmptyTitle": {
+        "description": "Text of the detail and favorites screens: favoritesEmptyTitle"
+    },
+    "favoritesEmptyMessage": "Tap the heart of a Pokémon to keep it here, also offline.",
+    "@favoritesEmptyMessage": {
+        "description": "Text of the detail and favorites screens: favoritesEmptyMessage"
+    },
+    "favoritesFailureTitle": "The favorites could not be loaded",
+    "@favoritesFailureTitle": {
+        "description": "Text of the detail and favorites screens: favoritesFailureTitle"
+    },
+    "typeNormal": "Normal",
+    "@typeNormal": {
+        "description": "Name of the normal Pokémon type"
+    },
+    "typeFighting": "Fighting",
+    "@typeFighting": {
+        "description": "Name of the fighting Pokémon type"
+    },
+    "typeFlying": "Flying",
+    "@typeFlying": {
+        "description": "Name of the flying Pokémon type"
+    },
+    "typePoison": "Poison",
+    "@typePoison": {
+        "description": "Name of the poison Pokémon type"
+    },
+    "typeGround": "Ground",
+    "@typeGround": {
+        "description": "Name of the ground Pokémon type"
+    },
+    "typeRock": "Rock",
+    "@typeRock": {
+        "description": "Name of the rock Pokémon type"
+    },
+    "typeBug": "Bug",
+    "@typeBug": {
+        "description": "Name of the bug Pokémon type"
+    },
+    "typeGhost": "Ghost",
+    "@typeGhost": {
+        "description": "Name of the ghost Pokémon type"
+    },
+    "typeSteel": "Steel",
+    "@typeSteel": {
+        "description": "Name of the steel Pokémon type"
+    },
+    "typeFire": "Fire",
+    "@typeFire": {
+        "description": "Name of the fire Pokémon type"
+    },
+    "typeWater": "Water",
+    "@typeWater": {
+        "description": "Name of the water Pokémon type"
+    },
+    "typeGrass": "Grass",
+    "@typeGrass": {
+        "description": "Name of the grass Pokémon type"
+    },
+    "typeElectric": "Electric",
+    "@typeElectric": {
+        "description": "Name of the electric Pokémon type"
+    },
+    "typePsychic": "Psychic",
+    "@typePsychic": {
+        "description": "Name of the psychic Pokémon type"
+    },
+    "typeIce": "Ice",
+    "@typeIce": {
+        "description": "Name of the ice Pokémon type"
+    },
+    "typeDragon": "Dragon",
+    "@typeDragon": {
+        "description": "Name of the dragon Pokémon type"
+    },
+    "typeDark": "Dark",
+    "@typeDark": {
+        "description": "Name of the dark Pokémon type"
+    },
+    "typeFairy": "Fairy",
+    "@typeFairy": {
+        "description": "Name of the fairy Pokémon type"
+    },
+    "typeStellar": "Stellar",
+    "@typeStellar": {
+        "description": "Name of the stellar Pokémon type"
+    },
+    "typeUnknown": "Unknown",
+    "@typeUnknown": {
+        "description": "Name of the unknown Pokémon type"
+    },
+    "statHp": "HP",
+    "@statHp": {
+        "description": "Short label of the hp base stat"
+    },
+    "statAttack": "ATK",
+    "@statAttack": {
+        "description": "Short label of the attack base stat"
+    },
+    "statDefense": "DEF",
+    "@statDefense": {
+        "description": "Short label of the defense base stat"
+    },
+    "statSpecialAttack": "SATK",
+    "@statSpecialAttack": {
+        "description": "Short label of the specialAttack base stat"
+    },
+    "statSpecialDefense": "SDEF",
+    "@statSpecialDefense": {
+        "description": "Short label of the specialDefense base stat"
+    },
+    "statSpeed": "SPD",
+    "@statSpeed": {
+        "description": "Short label of the speed base stat"
+    },
+    "languageTooltip": "Language",
+    "@languageTooltip": {
+        "description": "Tooltip of the button that picks the language of the app"
+    },
+    "languageSystem": "System language",
+    "@languageSystem": {
+        "description": "Menu option to follow the language of the device"
+    },
+    "languageEnglish": "English",
+    "@languageEnglish": {
+        "description": "English, always written in English so anyone can find it"
+    },
+    "languageSpanish": "Español",
+    "@languageSpanish": {
+        "description": "Spanish, always written in Spanish so anyone can find it"
     }
 }

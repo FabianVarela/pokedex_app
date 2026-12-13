@@ -20,5 +20,78 @@
     "notFoundPageTitle": "Página no encontrada",
     "notFoundPageMessage": "Esta dirección no es parte de la Pokédex.",
     "goHomeButton": "Ir a la Pokédex",
-    "listLoadingLabel": "Cargando Pokémon"
+    "listLoadingLabel": "Cargando Pokémon",
+    "detailFailureTitle": "No se pudo cargar este Pokémon",
+    "selectPokemonTitle": "Selecciona un Pokémon",
+    "selectPokemonMessage": "Aquí verás su detalle.",
+    "aboutTitle": "Información",
+    "baseStatsTitle": "Estadísticas base",
+    "weightLabel": "Peso",
+    "heightLabel": "Altura",
+    "abilitiesLabel": "Habilidades",
+    "hiddenAbility": "{name} (oculta)",
+    "@hiddenAbility": {
+        "placeholders": {
+            "name": {
+                "type": "String",
+                "example": "Lightning Rod"
+            }
+        }
+    },
+    "weightValue": "{kilograms} kg",
+    "@weightValue": {
+        "placeholders": {
+            "kilograms": {
+                "type": "double",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "heightValue": "{meters} m",
+    "@heightValue": {
+        "placeholders": {
+            "meters": {
+                "type": "double",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "addFavoriteTooltip": "Agregar a favoritos",
+    "removeFavoriteTooltip": "Quitar de favoritos",
+    "favoriteFailure": "No se pudo guardar el favorito.",
+    "filterAll": "Todos",
+    "filterFavorites": "Favoritos",
+    "favoritesEmptyTitle": "Aún no tienes favoritos",
+    "favoritesEmptyMessage": "Toca el corazón de un Pokémon para tenerlo aquí, también sin conexión.",
+    "favoritesFailureTitle": "No se pudieron cargar los favoritos",
+    "typeNormal": "Normal",
+    "typeFighting": "Lucha",
+    "typeFlying": "Volador",
+    "typePoison": "Veneno",
+    "typeGround": "Tierra",
+    "typeRock": "Roca",
+    "typeBug": "Bicho",
+    "typeGhost": "Fantasma",
+    "typeSteel": "Acero",
+    "typeFire": "Fuego",
+    "typeWater": "Agua",
+    "typeGrass": "Planta",
+    "typeElectric": "Eléctrico",
+    "typePsychic": "Psíquico",
+    "typeIce": "Hielo",
+    "typeDragon": "Dragón",
+    "typeDark": "Siniestro",
+    "typeFairy": "Hada",
+    "typeStellar": "Astral",
+    "typeUnknown": "Desconocido",
+    "statHp": "PS",
+    "statAttack": "ATQ",
+    "statDefense": "DEF",
+    "statSpecialAttack": "ATQE",
+    "statSpecialDefense": "DEFE",
+    "statSpeed": "VEL",
+    "languageTooltip": "Idioma",
+    "languageSystem": "Idioma del sistema",
+    "languageEnglish": "English",
+    "languageSpanish": "Español"
 }
