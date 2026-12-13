@@ -1,17 +1,108 @@
 import 'package:go_router/go_router.dart';
-import 'package:pokedex_app/app/view/not_found_page.dart';
+import 'package:pokedex_app/app/responsive/responsive.dart';
+import 'package:pokedex_app/app/router/app_routes.dart';
+import 'package:pokedex_app/app/router/screen_page.dart';
+import 'package:pokedex_app/app/view/app_shell.dart';
+import 'package:pokedex_app/app/view/list_detail_shell.dart';
+import 'package:pokedex_app/features/favorites/favorites.dart';
+import 'package:pokedex_app/features/not_found/not_found.dart';
+import 'package:pokedex_app/features/pokemon_detail/pokemon_detail.dart';
 import 'package:pokedex_app/features/pokemon_list/pokemon_list.dart';
 
 /// The routes of the app. On the web they are the addresses in the browser,
 /// so every screen can be opened from a link.
+///
+/// A [StatefulShellRoute] holds the two tabs, each with its own navigator,
+/// so a tab keeps its screens while the other is shown. Inside each tab a
+/// [ShellRoute] frames the list and its detail: on one pane the detail is
+/// pushed over the list, and on two the frame keeps the list beside it.
+///
+/// A detail route only matches a valid id (see [AppRoutes.pokemonPattern]),
+/// so `/pokemon/0` or `/pokemon/pikachu` match no route and go straight to
+/// the error page, keeping the address the user typed.
 abstract final class AppRouter {
-  static const home = '/';
-
-  static GoRouter create({String initialLocation = home}) {
+  static GoRouter create({String initialLocation = AppRoutes.home}) {
     return GoRouter(
       initialLocation: initialLocation,
-      routes: [GoRoute(path: home, builder: (_, _) => const PokemonListPage())],
-      errorBuilder: (_, _) => const NotFoundPage(),
+      routes: <RouteBase>[
+        StatefulShellRoute.indexedStack(
+          builder: (_, _, navigationShell) {
+            return AppShell(navigationShell: navigationShell);
+          },
+          branches: <StatefulShellBranch>[
+            StatefulShellBranch(
+              routes: <RouteBase>[
+                ShellRoute(
+                  builder: (_, state, child) => ListDetailShell(
+                    selectedId: _getId(state),
+                    list: const PokemonListPage(),
+                    child: child,
+                  ),
+                  routes: <RouteBase>[
+                    GoRoute(
+                      path: AppRoutes.home,
+                      pageBuilder: (_, state) => ScreenPage<void>(
+                        key: state.pageKey,
+                        child: const ListDetailHome(list: PokemonListPage()),
+                      ),
+                      routes: <RouteBase>[
+                        GoRoute(
+                          path: AppRoutes.pokemonPattern,
+                          pageBuilder: (context, state) => ScreenPage<void>(
+                            key: state.pageKey,
+                            animated: !context.isLarge,
+                            child: PokemonDetailPage(id: _getId(state)!),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: <RouteBase>[
+                ShellRoute(
+                  builder: (_, state, child) => ListDetailShell(
+                    selectedId: _getId(state),
+                    list: const FavoritesView(),
+                    child: child,
+                  ),
+                  routes: <RouteBase>[
+                    GoRoute(
+                      path: AppRoutes.favorites,
+                      pageBuilder: (_, state) => ScreenPage<void>(
+                        key: state.pageKey,
+                        child: const ListDetailHome(list: FavoritesView()),
+                      ),
+                      routes: <RouteBase>[
+                        GoRoute(
+                          path: AppRoutes.pokemonPattern,
+                          pageBuilder: (context, state) => ScreenPage<void>(
+                            key: state.pageKey,
+                            animated: !context.isLarge,
+                            child: PokemonDetailPage(id: _getId(state)!),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+      errorPageBuilder: (_, state) {
+        return ScreenPage<void>(
+          key: state.pageKey,
+          child: const NotFoundPage(),
+        );
+      },
     );
+  }
+
+  static int? _getId(GoRouterState state) {
+    return int.tryParse(state.pathParameters[AppRoutes.idParameter] ?? '');
   }
 }
