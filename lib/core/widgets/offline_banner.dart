@@ -8,22 +8,23 @@ class OfflineBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final spacing = context.appSpacing;
-
     return Semantics(
       liveRegion: true,
       child: ColoredBox(
         color: context.appColors.surfaceVariant,
         child: Padding(
-          padding: .symmetric(horizontal: spacing.md, vertical: spacing.xs),
+          padding: .symmetric(
+            horizontal: context.appSpacing.md,
+            vertical: context.appSpacing.xs,
+          ),
           child: Row(
-            children: [
+            spacing: context.appSpacing.xs,
+            children: <Widget>[
               Icon(
                 Icons.cloud_off,
                 size: 18,
                 color: context.appColors.textSecondary,
               ),
-              SizedBox(width: spacing.xs),
               Expanded(
                 child: Text(
                   context.l10n.offlineBanner,
