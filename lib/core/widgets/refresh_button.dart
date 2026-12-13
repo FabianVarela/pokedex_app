@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:pokedex_app/core/extensions/extensions.dart';
 import 'package:pokedex_app/l10n/l10n.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';
 
@@ -13,15 +13,6 @@ class RefreshButton extends StatefulWidget {
   final RefreshCallback onRefresh;
   final Color? color;
 
-  /// Whether the usual pointer of the platform is a mouse.
-  static bool get isMousePlatform {
-    final isDesktop = switch (defaultTargetPlatform) {
-      .macOS || .windows || .linux => true,
-      .android || .iOS || .fuchsia => false,
-    };
-    return kIsWeb || isDesktop;
-  }
-
   @override
   State<RefreshButton> createState() => _RefreshButtonState();
 }
@@ -31,7 +22,7 @@ class _RefreshButtonState extends State<RefreshButton> {
 
   @override
   Widget build(BuildContext context) {
-    if (!RefreshButton.isMousePlatform) return const SizedBox.shrink();
+    if (!context.isMousePlatform) return const SizedBox.shrink();
 
     return IconButton(
       tooltip: context.l10n.refreshTooltip,
