@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pokedex_app/features/favorites/favorites.dart';
+import 'package:pokedex_app/app/cubit/cubit.dart';
 import 'package:pokedex_app/l10n/l10n.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';

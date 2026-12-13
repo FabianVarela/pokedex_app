@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pokedex_app/core/extensions/extensions.dart';
-import 'package:pokedex_app/features/favorites/favorites.dart';
-import 'package:pokedex_app/features/home/view/home_layout_scope.dart';
+import 'package:pokedex_app/app/cubit/cubit.dart';
+import 'package:pokedex_app/app/extensions/extensions.dart';
+import 'package:pokedex_app/app/layout/list_detail_scope.dart';
 import 'package:pokedex_app/features/pokemon_detail/cubit/pokemon_detail_cubit.dart';
 import 'package:pokedex_app/features/pokemon_detail/view/widgets/pokemon_detail_content.dart';
 import 'package:pokedex_app/l10n/l10n.dart';
@@ -73,7 +73,7 @@ class PokemonLoadingOrFailure extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        automaticallyImplyLeading: !HomeLayoutScope.isTwoPaneOf(context),
+        automaticallyImplyLeading: !ListDetailScope.isTwoPaneOf(context),
         title: Text(PokedexFormat.number(id)),
       ),
       body: switch (state.status) {

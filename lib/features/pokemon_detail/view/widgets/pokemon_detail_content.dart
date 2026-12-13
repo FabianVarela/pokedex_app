@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
-import 'package:pokedex_app/core/widgets/offline_banner.dart';
-import 'package:pokedex_app/core/widgets/refresh_button.dart';
-import 'package:pokedex_app/features/home/view/home_layout_scope.dart';
+import 'package:pokedex_app/app/layout/list_detail_scope.dart';
+import 'package:pokedex_app/app/widgets/offline_banner.dart';
+import 'package:pokedex_app/app/widgets/refresh_button.dart';
 import 'package:pokedex_app/features/pokemon_detail/view/widgets/favorite_button.dart';
 import 'package:pokedex_app/features/pokemon_detail/view/widgets/pokemon_info_card.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
@@ -39,7 +39,7 @@ class PokemonDetailContent extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: context.typeColors.of(typeName),
         foregroundColor: onColor,
-        automaticallyImplyLeading: !HomeLayoutScope.isTwoPaneOf(context),
+        automaticallyImplyLeading: !ListDetailScope.isTwoPaneOf(context),
         titleTextStyle: context.appTextStyles.headline.copyWith(color: onColor),
         title: Text(PokedexFormat.name(detail.summary.name)),
         actions: <Widget>[
