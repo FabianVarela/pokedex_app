@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:pokedex_app/app/cubit/cubit.dart';
 import 'package:pokedex_app/app/dependencies/app_dependencies.dart';
 import 'package:pokedex_app/app/router/app_router.dart';
-import 'package:pokedex_app/features/favorites/favorites.dart';
 import 'package:pokedex_app/l10n/l10n.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';
