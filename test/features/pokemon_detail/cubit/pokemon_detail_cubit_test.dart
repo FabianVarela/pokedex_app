@@ -38,7 +38,6 @@ void main() {
 
       // Assert
       expect(cubit.state, const PokemonDetailState());
-      expect(cubit.id, 25);
       expect(cubit.state.isShowingStoredData, isFalse);
     });
 

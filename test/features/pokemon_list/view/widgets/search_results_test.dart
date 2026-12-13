@@ -1,8 +1,9 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:pokedex_app/features/pokemon_list/cubit/search_cubit.dart';
 import 'package:pokedex_app/features/pokemon_list/view/widgets/search_results.dart';
-import 'package:pokedex_app/features/search/search.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';
 
@@ -99,6 +100,47 @@ void main() {
         find.text('The data saved on this device could not be read.'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('opens the detail of a result', (tester) async {
+      // Arrange
+      whenListen(
+        cubit,
+        const Stream<SearchState>.empty(),
+        initialState: SearchState(
+          status: .success,
+          query: 'pika',
+          results: [summary(25)],
+        ),
+      );
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => Scaffold(
+              body: BlocProvider<SearchCubit>.value(
+                value: cubit,
+                child: const SearchResults(),
+              ),
+            ),
+            routes: [
+              GoRoute(
+                path: 'pokemon/:id',
+                builder: (_, state) =>
+                    Text('detail ${state.pathParameters['id']}'),
+              ),
+            ],
+          ),
+        ],
+      );
+      await tester.pumpRouterApp(router);
+
+      // Act
+      await tester.tap(find.byType(PokemonCard));
+      await tester.pumpAndSettle();
+
+      // Assert
+      expect(find.text('detail 25'), findsOneWidget);
     });
   });
 }

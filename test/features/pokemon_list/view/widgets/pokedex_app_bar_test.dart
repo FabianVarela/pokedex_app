@@ -2,8 +2,10 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:pokedex_app/app/widgets/language_menu_button.dart';
+import 'package:pokedex_app/app/widgets/theme_toggle_button.dart';
+import 'package:pokedex_app/features/pokemon_list/pokemon_list.dart';
 import 'package:pokedex_app/features/pokemon_list/view/widgets/pokedex_app_bar.dart';
-import 'package:pokedex_app/features/search/search.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';
 
 import '../../../../helpers/helpers.dart';
@@ -11,11 +13,15 @@ import '../../../../helpers/helpers.dart';
 void main() {
   late MockSearchCubit searchCubit;
   late MockThemeCubit themeCubit;
+  late MockPokemonListCubit listCubit;
 
   Future<void> pumpAppBar(WidgetTester tester, {required bool isCompact}) {
     return tester.pumpApp(
-      BlocProvider<SearchCubit>.value(
-        value: searchCubit,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<SearchCubit>.value(value: searchCubit),
+          BlocProvider<PokemonListCubit>.value(value: listCubit),
+        ],
         child: Scaffold(appBar: PokedexAppBar(isCompact: isCompact)),
       ),
       dependencies: TestDependencies(themeCubit: themeCubit),
@@ -25,6 +31,8 @@ void main() {
   setUp(() {
     searchCubit = MockSearchCubit();
     when(() => searchCubit.search(any())).thenAnswer((_) async {});
+    listCubit = MockPokemonListCubit();
+    when(() => listCubit.refresh()).thenAnswer((_) async {});
     themeCubit = MockThemeCubit();
     whenListen(
       themeCubit,
@@ -80,16 +88,26 @@ void main() {
       verify(() => searchCubit.search('pika')).called(1);
     });
 
-    testWidgets('switches the theme from the one on screen', (tester) async {
-      // Arrange
+    testWidgets('offers to change the language and the theme', (tester) async {
+      // Act
       await pumpAppBar(tester, isCompact: true);
 
+      // Assert
+      expect(find.byType(LanguageMenuButton), findsOneWidget);
+      expect(find.byType(ThemeToggleButton), findsOneWidget);
+    });
+
+    testWidgets('refreshes the list with a click on the web and desktop', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpAppBar(tester, isCompact: false);
+
       // Act
-      await tester.tap(find.byTooltip('Switch light and dark theme'));
+      await tester.tap(find.byTooltip('Refresh'));
 
       // Assert
-      expect(find.byIcon(Icons.dark_mode), findsOneWidget);
-      verify(() => themeCubit.toggle(Brightness.light)).called(1);
-    });
+      verify(() => listCubit.refresh()).called(1);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
   });
 }
