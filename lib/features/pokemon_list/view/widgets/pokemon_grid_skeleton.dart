@@ -1,4 +1,4 @@
-import 'package:pokedex_app/features/pokemon_list/view/widgets/pokemon_grid.dart';
+import 'package:pokedex_app/app/responsive/responsive.dart';
 import 'package:pokedex_app/l10n/l10n.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';
 
@@ -14,14 +14,11 @@ class PokemonGridSkeleton extends StatelessWidget {
       label: context.l10n.listLoadingLabel,
       child: CustomScrollView(
         physics: const NeverScrollableScrollPhysics(),
-        slivers: [
-          SliverPadding(
-            padding: .all(context.appSpacing.md),
-            sliver: SliverGrid.builder(
-              gridDelegate: pokemonGridDelegate(context),
-              itemCount: _cards,
-              itemBuilder: (_, _) => const PokemonCardSkeleton(),
-            ),
+        slivers: <Widget>[
+          PokemonSliverGrid(
+            itemCount: _cards,
+            compact: context.isMobile,
+            itemBuilder: (_, _) => const PokemonCardSkeleton(),
           ),
         ],
       ),

@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pokedex_app/core/widgets/language_menu_button.dart';
-import 'package:pokedex_app/core/widgets/refresh_button.dart';
-import 'package:pokedex_app/core/widgets/theme_toggle_button.dart';
+import 'package:pokedex_app/app/widgets/language_menu_button.dart';
+import 'package:pokedex_app/app/widgets/refresh_button.dart';
+import 'package:pokedex_app/app/widgets/theme_toggle_button.dart';
 import 'package:pokedex_app/features/pokemon_list/cubit/pokemon_list_cubit.dart';
-import 'package:pokedex_app/features/search/search.dart';
+import 'package:pokedex_app/features/pokemon_list/cubit/search_cubit.dart';
 import 'package:pokedex_app/l10n/l10n.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';
 
@@ -47,7 +47,7 @@ class PokedexAppBar extends StatelessWidget implements PreferredSizeWidget {
           ],
         ],
       ),
-      actions: [
+      actions: <Widget>[
         RefreshButton(onRefresh: context.read<PokemonListCubit>().refresh),
         const LanguageMenuButton(),
         const ThemeToggleButton(),

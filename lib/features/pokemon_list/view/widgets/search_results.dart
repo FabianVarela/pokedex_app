@@ -1,7 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pokedex_app/core/extensions/extensions.dart';
-import 'package:pokedex_app/features/pokemon_list/view/widgets/pokemon_grid.dart';
-import 'package:pokedex_app/features/search/search.dart';
+import 'package:go_router/go_router.dart';
+import 'package:pokedex_app/app/extensions/extensions.dart';
+import 'package:pokedex_app/app/router/app_routes.dart';
+import 'package:pokedex_app/app/widgets/pokemon_grid.dart';
+import 'package:pokedex_app/features/pokemon_list/cubit/search_cubit.dart';
 import 'package:pokedex_app/l10n/l10n.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';
 
@@ -30,7 +32,16 @@ class SearchResults extends StatelessWidget {
           color: context.appColors.textSecondary,
         ),
       ),
-      _ => CustomScrollView(slivers: [PokemonGrid(pokemon: state.results)]),
+      _ => CustomScrollView(
+        slivers: <Widget>[
+          PokemonGrid(
+            pokemon: state.results,
+            onPokemonTap: (pokemon) {
+              context.go(AppRoutes.pokemon(pokemon.id));
+            },
+          ),
+        ],
+      ),
     };
   }
 }

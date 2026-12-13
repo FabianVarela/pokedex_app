@@ -1,4 +1,4 @@
-import 'package:pokedex_app/core/extensions/extensions.dart';
+import 'package:pokedex_app/app/extensions/extensions.dart';
 import 'package:pokedex_app/l10n/l10n.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';
@@ -27,7 +27,7 @@ class LoadMoreFooter extends StatelessWidget {
       child = const Center(child: CircularProgressIndicator());
     } else if (error != null) {
       child = Column(
-        children: [
+        children: <Widget>[
           Text(
             '${context.l10n.loadMoreFailure} ${error.message(context.l10n)}',
             textAlign: .center,

@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pokedex_app/core/extensions/extensions.dart';
-import 'package:pokedex_app/core/widgets/offline_banner.dart';
+import 'package:go_router/go_router.dart';
+import 'package:pokedex_app/app/extensions/extensions.dart';
+import 'package:pokedex_app/app/router/app_routes.dart';
+import 'package:pokedex_app/app/widgets/offline_banner.dart';
+import 'package:pokedex_app/app/widgets/pokemon_grid.dart';
 import 'package:pokedex_app/features/pokemon_list/cubit/pokemon_list_cubit.dart';
 import 'package:pokedex_app/features/pokemon_list/view/widgets/load_more_footer.dart';
-import 'package:pokedex_app/features/pokemon_list/view/widgets/pokemon_grid.dart';
 import 'package:pokedex_app/features/pokemon_list/view/widgets/pokemon_grid_skeleton.dart';
 import 'package:pokedex_app/l10n/l10n.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';
@@ -59,10 +61,15 @@ class PokemonListScroll extends StatelessWidget {
           onRefresh: context.read<PokemonListCubit>().refresh,
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
+            slivers: <Widget>[
               if (state.isShowingStoredData)
                 const SliverToBoxAdapter(child: OfflineBanner()),
-              PokemonGrid(pokemon: state.items),
+              PokemonGrid(
+                pokemon: state.items,
+                onPokemonTap: (pokemon) {
+                  context.go(AppRoutes.pokemon(pokemon.id));
+                },
+              ),
               SliverToBoxAdapter(
                 child: LoadMoreFooter(
                   isLoading: state.isLoadingMore,
