@@ -1,13 +1,14 @@
 # pokedex_domain
 
-Capa de dominio de la Pokédex. Dart puro: no depende de Flutter, Dio ni Drift, y el resto de capas dependen de ella.
+Domain layer of the Pokédex. Pure Dart: it depends on neither Flutter, Dio nor Drift, and every other layer depends on
+it.
 
-| Carpeta         | Contenido                                              |
-|-----------------|--------------------------------------------------------|
-| `either/`       | `Either<L, R>` sellado, con `Left` y `Right`           |
-| `failures/`     | `Failure` sellado: los errores que la app sabe manejar |
-| `entities/`     | Entidades inmutables, comparables por valor            |
-| `repositories/` | Contratos que implementa `pokedex_repository`          |
+| Folder          | Contents                                        |
+|-----------------|-------------------------------------------------|
+| `either/`       | Sealed `Either<L, R>`, with `Left` and `Right`  |
+| `failures/`     | Sealed `Failure`: the errors the app can handle |
+| `entities/`     | Immutable entities, compared by value           |
+| `repositories/` | Contracts that `pokedex_repository` implements  |
 
 ## Tests
 

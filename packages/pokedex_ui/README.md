@@ -1,44 +1,45 @@
 # pokedex_ui
 
-Sistema de diseño de la Pokédex, inspirado en el kit **Pokédex** de Figma Community: rojo Pokédex, escala de grises
-neutra, tipografía Poppins y tarjetas blancas con banda gris.
+Design system of the Pokédex, inspired by the **Pokédex** kit on Figma Community: Pokédex red, a neutral gray scale,
+the Poppins typeface and white cards with a gray band.
 
-## Capas
+## Layers
 
 ```
-tokens/      Valores primitivos sin significado: ColorTokens, TypeColorTokens,
+tokens/      Primitive values with no meaning: ColorTokens, TypeColorTokens,
              SpacingTokens, RadiusTokens, TypographyTokens, TextStyleTokens,
              MotionTokens, BreakpointTokens
-theme/       ThemeExtensions que dan un rol a cada token según el tema:
+theme/       ThemeExtensions that give each token a role in a theme:
              AppColors, PokemonTypeColors, AppSpacing, AppRadius, AppShadows,
-             AppTextStyles; y AppTheme.light / AppTheme.dark
-widgets/     Componentes que solo leen los roles: PokemonCard,
+             AppTextStyles; and AppTheme.light / AppTheme.dark
+widgets/     Components that only read the roles: PokemonCard,
              PokemonCardSkeleton, PokemonImage, TypeChip, StatBar,
              MessageView, PokedexSearchField, PokeballIcon
 ```
 
-Los widgets nunca usan un token directo: leen el rol por `context` (`context.appColors.brand`,
-`context.typeColors.of('fire')`, `context.appSpacing.md`). Para cambiar de tema basta con otra instancia de las
-extensiones; el modo oscuro solo cambia `AppColors` y `AppShadows`.
+Widgets never use a token directly: they read the role from the `context` (`context.appColors.brand`,
+`context.typeColors.of('fire')`, `context.appSpacing.md`). Another theme is just another instance of the extensions;
+dark mode only changes `AppColors` and `AppShadows`.
 
-## Decisiones
+## Decisions
 
-- **Poppins empaquetada:** la fuente va dentro del paquete (licencia OFL en `assets/fonts/OFL.txt`), así que funciona
-  offline y en web sin pedir nada a Google Fonts.
-- **Contraste en los tipos:** `PokemonTypeColors.onColorOf` elige texto oscuro sobre tipos claros (eléctrico, hielo) y
-  blanco sobre el resto.
-- **Imágenes offline:** `PokemonImage` usa `cached_network_image`, así que los sprites ya vistos se muestran sin red.
-  Con `pixelated` los sprites de 96 px se escalan sin desenfocarse.
-- **Breakpoints:** `WindowClass` (compact < 600, medium < 840, expanded < 1200, large) sigue las clases de tamaño de
-  ventana de Material 3. `fitsTwoPanes` indica cuándo entra listado + detalle.
-- **Escritorio:** `PokemonCard` se eleva con hover y con foco de teclado, y muestra un borde cuando está seleccionada.
-- **Accesibilidad:** las tarjetas se leen como un único botón con nombre y número, los íconos decorativos se ocultan a
-  lectores de pantalla y el skeleton respeta "reducir movimiento".
-- **Textos sin traducir:** los componentes reciben los textos ya traducidos. `pokedex_ui` no depende de la l10n de la app.
+- **Bundled Poppins:** the font ships inside the package (OFL license in `assets/fonts/OFL.txt`), so it works offline
+  and on the web without requesting anything from Google Fonts.
+- **Contrast on types:** `PokemonTypeColors.onColorOf` picks dark text on light types (electric, ice) and white on the
+  rest.
+- **Offline images:** `PokemonImage` uses `cached_network_image` and accepts a `cacheManager`, so the sprites already
+  seen show without a network. With `pixelated`, the 96 px sprites scale up without blurring.
+- **Breakpoints:** `WindowClass` (compact < 600, medium < 840, expanded < 1200, large) follows the Material 3 window
+  size classes. `fitsTwoPanes` tells when the list and the detail fit side by side.
+- **Desktop:** `PokemonCard` lifts on hover and keyboard focus, and shows a border when it is selected.
+- **Accessibility:** cards read as a single button with name and number, decorative icons are hidden from screen
+  readers and the skeleton respects "reduce motion".
+- **Untranslated texts:** components receive their texts already translated. `pokedex_ui` does not depend on the app's
+  localizations.
 
-## Catálogo
+## Catalog
 
-`widgetbook/` es un catálogo interactivo de tokens y componentes. Ver [widgetbook/README.md](widgetbook/README.md).
+`widgetbook/` is an interactive catalog of tokens and components. See [widgetbook/README.md](widgetbook/README.md).
 
 ## Tests
 
