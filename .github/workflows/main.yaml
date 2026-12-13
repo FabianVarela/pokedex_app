@@ -21,6 +21,23 @@ jobs:
     with:
       flutter_version: "3.50.x"
       run_bloc_lint: true
+      coverage_excludes: "lib/bootstrap.dart lib/main_*.dart lib/l10n/gen/*.dart lib/app/dependencies/image_cache.dart packages/**"
+
+  packages:
+    strategy:
+      matrix:
+        include:
+          - package: pokedex_domain
+          - package: pokedex_api
+          - package: pokedex_repository
+          - package: pokedex_ui
+          - package: pokedex_storage
+            coverage_excludes: "**/*.g.dart lib/src/database/tables.dart lib/src/database/connection.dart"
+    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/flutter_package.yml@v1
+    with:
+      flutter_version: "3.50.x"
+      working_directory: packages/${{ matrix.package }}
+      coverage_excludes: ${{ matrix.coverage_excludes || '' }}
 
   spell-check:
     uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/spell_check.yml@v1
