@@ -303,5 +303,9 @@
     "languageSpanish": "Español",
     "@languageSpanish": {
         "description": "Spanish, always written in Spanish so anyone can find it"
+    },
+    "refreshTooltip": "Refresh",
+    "@refreshTooltip": {
+        "description": "Tooltip of the button that reloads a screen on the web and desktop"
     }
 }

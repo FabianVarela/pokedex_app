@@ -93,5 +93,6 @@
     "languageTooltip": "Idioma",
     "languageSystem": "Idioma del sistema",
     "languageEnglish": "English",
-    "languageSpanish": "Español"
+    "languageSpanish": "Español",
+    "refreshTooltip": "Actualizar"
 }
