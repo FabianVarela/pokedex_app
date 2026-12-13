@@ -112,7 +112,9 @@ about the domain; the repository package is the only one that joins them and map
 the domain interfaces and the UI package only, apart from the place where the dependencies are built.
 
 Inside the app the code is organized by feature (`lib/features/<feature>/{cubit,view}`): `pokemon_list`,
-`pokemon_detail`, `search`, `favorites`, `home` (the list-detail frame) and `theme`.
+`pokemon_detail`, `search`, `favorites` and `home` (the list-detail frame). App-wide preferences are not features:
+their cubits (`ThemeCubit`, `LanguageCubit`) live in `lib/app/cubit`, next to the `AppView` that provides them, and
+shared widgets such as the theme and language buttons live in `lib/core/widgets`.
 
 ### Dependency injection
 
