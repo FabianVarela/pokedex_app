@@ -164,14 +164,6 @@
     "@favoriteFailure": {
         "description": "Text of the detail and favorites screens: favoriteFailure"
     },
-    "filterAll": "All",
-    "@filterAll": {
-        "description": "Text of the detail and favorites screens: filterAll"
-    },
-    "filterFavorites": "Favorites",
-    "@filterFavorites": {
-        "description": "Text of the detail and favorites screens: filterFavorites"
-    },
     "favoritesEmptyTitle": "No favorites yet",
     "@favoritesEmptyTitle": {
         "description": "Text of the detail and favorites screens: favoritesEmptyTitle"
@@ -307,5 +299,13 @@
     "refreshTooltip": "Refresh",
     "@refreshTooltip": {
         "description": "Tooltip of the button that reloads a screen on the web and desktop"
+    },
+    "navigationPokedex": "Pokédex",
+    "@navigationPokedex": {
+        "description": "Label of a tab of the navigation bar and rail"
+    },
+    "navigationFavorites": "Favorites",
+    "@navigationFavorites": {
+        "description": "Label of a tab of the navigation bar and rail"
     }
 }

@@ -59,8 +59,6 @@
     "addFavoriteTooltip": "Agregar a favoritos",
     "removeFavoriteTooltip": "Quitar de favoritos",
     "favoriteFailure": "No se pudo guardar el favorito.",
-    "filterAll": "Todos",
-    "filterFavorites": "Favoritos",
     "favoritesEmptyTitle": "Aún no tienes favoritos",
     "favoritesEmptyMessage": "Toca el corazón de un Pokémon para tenerlo aquí, también sin conexión.",
     "favoritesFailureTitle": "No se pudieron cargar los favoritos",
@@ -94,5 +92,7 @@
     "languageSystem": "Idioma del sistema",
     "languageEnglish": "English",
     "languageSpanish": "Español",
-    "refreshTooltip": "Actualizar"
+    "refreshTooltip": "Actualizar",
+    "navigationPokedex": "Pokédex",
+    "navigationFavorites": "Favoritos"
 }
