@@ -1,1 +1,1 @@
-export 'cubit/favorites_cubit.dart';
+export 'view/favorites_view.dart';
