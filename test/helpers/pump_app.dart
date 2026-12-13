@@ -1,15 +1,131 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:pokedex_app/features/favorites/favorites.dart';
+import 'package:pokedex_app/features/theme/theme.dart';
 import 'package:pokedex_app/l10n/l10n.dart';
+import 'package:pokedex_domain/pokedex_domain.dart';
+import 'package:pokedex_ui/pokedex_ui.dart';
 
-extension PumpApp on WidgetTester {
-  Future<void> pumpApp(Widget widget) {
-    return pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: widget,
+import 'mocks.dart';
+
+/// What the app puts above every screen, replaced by mocks unless a test
+/// passes its own.
+class TestDependencies {
+  new({
+    PokemonRepository? pokemonRepository,
+    BaseCacheManager? cacheManager,
+    FavoritesCubit? favoritesCubit,
+    ThemeCubit? themeCubit,
+  }) : pokemonRepository = pokemonRepository ?? MockPokemonRepository(),
+       cacheManager = cacheManager ?? _emptyCacheManager(),
+       favoritesCubit = favoritesCubit ?? _idleFavoritesCubit(),
+       themeCubit = themeCubit ?? _systemThemeCubit();
+
+  final PokemonRepository pokemonRepository;
+  final BaseCacheManager cacheManager;
+  final FavoritesCubit favoritesCubit;
+  final ThemeCubit themeCubit;
+
+  Widget wrap(Widget child) {
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider.value(value: pokemonRepository),
+        RepositoryProvider.value(value: cacheManager),
+      ],
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: favoritesCubit),
+          BlocProvider.value(value: themeCubit),
+        ],
+        child: child,
       ),
     );
+  }
+
+  static BaseCacheManager _emptyCacheManager() {
+    final cacheManager = MockCacheManager();
+    when(
+      () => cacheManager.getFileStream(
+        any(),
+        key: any(named: 'key'),
+        headers: any(named: 'headers'),
+        withProgress: any(named: 'withProgress'),
+      ),
+    ).thenAnswer((_) => const Stream.empty());
+    return cacheManager;
+  }
+
+  static FavoritesCubit _idleFavoritesCubit() {
+    final cubit = MockFavoritesCubit();
+    whenListen(
+      cubit,
+      const Stream<FavoritesState>.empty(),
+      initialState: const FavoritesState(status: .success),
+    );
+    return cubit;
+  }
+
+  static ThemeCubit _systemThemeCubit() {
+    final cubit = MockThemeCubit();
+    whenListen(
+      cubit,
+      const Stream<ThemeMode>.empty(),
+      initialState: ThemeMode.system,
+    );
+    return cubit;
+  }
+}
+
+extension PumpApp on WidgetTester {
+  /// Pumps [widget] as the home of the app, with its theme, translations
+  /// and [dependencies], in a window [size] wide.
+  Future<void> pumpApp(
+    Widget widget, {
+    TestDependencies? dependencies,
+    Size size = const Size(400, 800),
+  }) {
+    _setWindowSize(size);
+    return pumpWidget(
+      (dependencies ?? TestDependencies()).wrap(
+        MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: widget,
+        ),
+      ),
+    );
+  }
+
+  /// Pumps the app with [router], to test navigation.
+  Future<void> pumpRouterApp(
+    GoRouter router, {
+    TestDependencies? dependencies,
+    Size size = const Size(400, 800),
+  }) {
+    _setWindowSize(size);
+    return pumpWidget(
+      (dependencies ?? TestDependencies()).wrap(
+        MaterialApp.router(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          routerConfig: router,
+        ),
+      ),
+    );
+  }
+
+  void _setWindowSize(Size size) {
+    view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    addTearDown(view.reset);
   }
 }

@@ -1,23 +1,29 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pokedex_api/pokedex_api.dart';
 import 'package:pokedex_app/app/dependencies/app_dependencies.dart';
+import 'package:pokedex_app/app/dependencies/image_cache.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
 import 'package:pokedex_repository/pokedex_repository.dart';
 import 'package:pokedex_storage/pokedex_storage.dart';
+
+import '../../helpers/helpers.dart';
 
 class _MockPokedexStorage extends Mock implements PokedexStorage;
 
 void main() {
   late _MockPokedexStorage storage;
+  late MockCacheManager imageCache;
   late BuildContext context;
 
   Future<void> pumpDependencies(WidgetTester tester) {
     return tester.pumpWidget(
       AppDependencies(
         openStorage: () => storage,
+        createImageCache: () => imageCache,
         child: Builder(
           builder: (builderContext) {
             context = builderContext;
@@ -30,6 +36,7 @@ void main() {
 
   setUp(() {
     storage = _MockPokedexStorage();
+    imageCache = MockCacheManager();
     when(() => storage.close()).thenAnswer((_) async {});
   });
 
@@ -42,6 +49,7 @@ void main() {
       final dependencies = [
         context.read<PokeApiClient>(),
         context.read<PokedexStorage>(),
+        context.read<BaseCacheManager>(),
         context.read<PokemonRepository>(),
         context.read<FavoritesRepository>(),
       ];
@@ -50,6 +58,7 @@ void main() {
       expect(dependencies, [
         isA<PokeApiClient>(),
         storage,
+        imageCache,
         isA<CachedPokemonRepository>(),
         isA<LocalFavoritesRepository>(),
       ]);
@@ -67,12 +76,13 @@ void main() {
       verify(() => storage.close()).called(1);
     });
 
-    test('opens the storage of the app by default', () {
+    test('uses the storage and image cache of the app by default', () {
       // Act
       const dependencies = AppDependencies(child: SizedBox());
 
       // Assert
       expect(dependencies.openStorage, openPokedexStorage);
+      expect(dependencies.createImageCache, createPokemonImageCache);
     });
   });
 }
