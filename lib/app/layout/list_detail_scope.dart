@@ -1,10 +1,12 @@
+import 'package:pokedex_app/app/view/list_detail_shell.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';
 
-/// How the home shows the list and the detail, for the widgets below it.
+/// How a [ListDetailShell] shows its list and detail, for the widgets below
+/// it.
 ///
 /// With two panes the list stays on the leading side and the detail of the
 /// [selectedId] on the other; with one, each is a screen of its own.
-class HomeLayoutScope extends InheritedWidget {
+class ListDetailScope extends InheritedWidget {
   const new({
     required this.isTwoPane,
     required super.child,
@@ -18,8 +20,8 @@ class HomeLayoutScope extends InheritedWidget {
   final int? selectedId;
 
   /// The layout above [context], or one pane with nothing selected.
-  static HomeLayoutScope? maybeOf(BuildContext context) {
-    return context.dependOnInheritedWidgetOfExactType<HomeLayoutScope>();
+  static ListDetailScope? maybeOf(BuildContext context) {
+    return context.dependOnInheritedWidgetOfExactType<ListDetailScope>();
   }
 
   /// Whether the card of [id] is the one shown beside the list.
@@ -34,7 +36,7 @@ class HomeLayoutScope extends InheritedWidget {
   }
 
   @override
-  bool updateShouldNotify(HomeLayoutScope oldWidget) {
+  bool updateShouldNotify(ListDetailScope oldWidget) {
     return oldWidget.isTwoPane != isTwoPane ||
         oldWidget.selectedId != selectedId;
   }
