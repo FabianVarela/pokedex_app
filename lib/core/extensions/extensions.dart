@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_app/l10n/gen/app_localizations.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
 
@@ -54,4 +56,23 @@ extension PokemonStatKindX on PokemonStatKind {
       .speed => l10n.statSpeed,
     };
   }
+}
+
+/// The kind of device each platform runs on.
+extension TargetPlatformX on TargetPlatform {
+  /// Whether it is a desktop, where the usual pointer is a mouse.
+  bool get isDesktop {
+    return switch (this) {
+      .macOS || .windows || .linux => true,
+      .android || .iOS || .fuchsia => false,
+    };
+  }
+}
+
+/// What the platform under a widget can do.
+extension PlatformContextX on BuildContext {
+  /// Whether the app runs on the web or on desktop, where a mouse cannot
+  /// pull a scroll view and touch gestures such as pull to refresh are out
+  /// of reach.
+  bool get isMousePlatform => kIsWeb || Theme.of(this).platform.isDesktop;
 }
