@@ -8,12 +8,12 @@ the Poppins typeface and white cards with a gray band.
 ```
 tokens/      Primitive values with no meaning: ColorTokens, TypeColorTokens,
              SpacingTokens, RadiusTokens, TypographyTokens, TextStyleTokens,
-             MotionTokens, BreakpointTokens
+             MotionTokens
 theme/       ThemeExtensions that give each token a role in a theme:
              AppColors, PokemonTypeColors, AppSpacing, AppRadius, AppShadows,
              AppTextStyles; and AppTheme.light / AppTheme.dark
 widgets/     Components that only read the roles: PokemonCard,
-             PokemonCardSkeleton, PokemonImage, TypeChip, StatBar,
+             PokemonCardSkeleton, PokemonSliverGrid, PokemonImage, TypeChip, StatBar,
              MessageView, PokedexSearchField, PokeballIcon
 ```
 
@@ -29,8 +29,10 @@ dark mode only changes `AppColors` and `AppShadows`.
   rest.
 - **Offline images:** `PokemonImage` uses `cached_network_image` and accepts a `cacheManager`, so the sprites already
   seen show without a network. With `pixelated`, the 96 px sprites scale up without blurring.
-- **Breakpoints:** `WindowClass` (compact < 600, medium < 840, expanded < 1200, large) follows the Material 3 window
-  size classes. `fitsTwoPanes` tells when the list and the detail fit side by side.
+- **No breakpoints:** the package does not decide layouts. Widgets that change with the space take it as a parameter
+  (`PokemonSliverGrid.compact`), and the app decides it from its own breakpoints.
+- **One grid for every list:** `PokemonSliverGrid` lays out the cards and builds only the visible ones; it receives an
+  `itemBuilder`, so the list, the search, the favorites and the skeleton share the same columns.
 - **Desktop:** `PokemonCard` lifts on hover and keyboard focus, and shows a border when it is selected.
 - **Accessibility:** cards read as a single button with name and number, decorative icons are hidden from screen
   readers and the skeleton respects "reduce motion".
