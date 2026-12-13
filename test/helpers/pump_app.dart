@@ -4,8 +4,7 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:pokedex_app/features/favorites/favorites.dart';
-import 'package:pokedex_app/features/theme/theme.dart';
+import 'package:pokedex_app/app/cubit/cubit.dart';
 import 'package:pokedex_app/l10n/l10n.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';
@@ -20,15 +19,18 @@ class TestDependencies {
     BaseCacheManager? cacheManager,
     FavoritesCubit? favoritesCubit,
     ThemeCubit? themeCubit,
+    LanguageCubit? languageCubit,
   }) : pokemonRepository = pokemonRepository ?? MockPokemonRepository(),
        cacheManager = cacheManager ?? _emptyCacheManager(),
        favoritesCubit = favoritesCubit ?? _idleFavoritesCubit(),
-       themeCubit = themeCubit ?? _systemThemeCubit();
+       themeCubit = themeCubit ?? _systemThemeCubit(),
+       languageCubit = languageCubit ?? _systemLanguageCubit();
 
   final PokemonRepository pokemonRepository;
   final BaseCacheManager cacheManager;
   final FavoritesCubit favoritesCubit;
   final ThemeCubit themeCubit;
+  final LanguageCubit languageCubit;
 
   Widget wrap(Widget child) {
     return MultiRepositoryProvider(
@@ -40,6 +42,7 @@ class TestDependencies {
         providers: [
           BlocProvider.value(value: favoritesCubit),
           BlocProvider.value(value: themeCubit),
+          BlocProvider.value(value: languageCubit),
         ],
         child: child,
       ),
@@ -69,6 +72,16 @@ class TestDependencies {
     return cubit;
   }
 
+  static LanguageCubit _systemLanguageCubit() {
+    final cubit = MockLanguageCubit();
+    whenListen(
+      cubit,
+      const Stream<AppLanguage>.empty(),
+      initialState: AppLanguage.system,
+    );
+    return cubit;
+  }
+
   static ThemeCubit _systemThemeCubit() {
     final cubit = MockThemeCubit();
     whenListen(
@@ -93,7 +106,7 @@ extension PumpApp on WidgetTester {
       (dependencies ?? TestDependencies()).wrap(
         MaterialApp(
           theme: AppTheme.light,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('en'),
           home: widget,
@@ -107,13 +120,14 @@ extension PumpApp on WidgetTester {
     GoRouter router, {
     TestDependencies? dependencies,
     Size size = const Size(400, 800),
+    ThemeData? theme,
   }) {
     _setWindowSize(size);
     return pumpWidget(
       (dependencies ?? TestDependencies()).wrap(
         MaterialApp.router(
-          theme: AppTheme.light,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          theme: theme ?? AppTheme.light,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('en'),
           routerConfig: router,
