@@ -1,2 +1,3 @@
-export 'language_cubit.dart';
-export 'theme_cubit.dart';
+export 'favorites/favorites_cubit.dart';
+export 'language/language_cubit.dart';
+export 'theme/theme_cubit.dart';
