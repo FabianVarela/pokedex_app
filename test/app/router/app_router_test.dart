@@ -151,7 +151,14 @@ void main() {
       verify(() => repository.getDetail(id: 25)).called(1);
     });
 
-    for (final address in ['/pokemon/0', '/pokemon/pikachu']) {
+    for (final address in [
+      '/pokemon/0',
+      '/pokemon/025',
+      '/pokemon/pikachu',
+      '/pokemon/123456',
+      '/favorites/pokemon/0',
+      '/favorites/pokemon/pikachu',
+    ]) {
       testWidgets('shows the not found page for $address', (tester) async {
         // Act
         await pumpRouter(tester, initialLocation: address);
