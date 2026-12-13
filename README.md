@@ -93,7 +93,7 @@ search a Pokémon and open it, and keep a favorite in its tab until it is remove
 flutter test integration_test --flavor development
 ```
 
-On CI, they run on an Android emulator in the `e2e` workflow. For now it is disabled and only runs by hand from the
+On CI, they run on an Android emulator in the `e2e` workflow. For now, it is disabled and only runs by hand from the
 Actions tab.
 
 To see the coverage report, use [lcov](https://github.com/linux-test-project/lcov):
@@ -146,6 +146,12 @@ its list. Inside each tab a `ShellRoute` with a `ListDetailShell` frames the lis
 /favorites/pokemon/:id    their detail
 anything else             not found
 ```
+
+Every route builds the same `ScreenPage`, in `lib/app/router/screen_page.dart`, with the transition of the platform:
+`CupertinoPageRoute` on iOS and macOS, `MaterialPageRoute` on Android and the rest, and on the web the transition of
+Android whatever the browser runs on, since a browser on an iPhone or a Mac reports iOS or macOS. The detail turns its
+transition off beside the list. The id is validated in the route itself, with `pokemon/:id([1-9][0-9]{0,4})`:
+`/pokemon/0` or `/pokemon/abc` match no route and go straight to the not found page, keeping the address the user typed.
 
 Sizes and platforms live in `lib/app/responsive`: `AppBreakpoints` (tablet 600, large 900, extra large 1200, compact
 height 480) and `ResponsiveContext` give `isMobile`, `isTablet`, `isLarge` and `responsive<T>()`: phones, and phones in
