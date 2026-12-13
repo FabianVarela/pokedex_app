@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pokedex_app/core/extensions/extensions.dart';
+import 'package:pokedex_app/core/widgets/offline_banner.dart';
 import 'package:pokedex_app/features/pokemon_list/cubit/pokemon_list_cubit.dart';
 import 'package:pokedex_app/features/pokemon_list/view/widgets/load_more_footer.dart';
-import 'package:pokedex_app/features/pokemon_list/view/widgets/offline_banner.dart';
 import 'package:pokedex_app/features/pokemon_list/view/widgets/pokemon_grid.dart';
 import 'package:pokedex_app/features/pokemon_list/view/widgets/pokemon_grid_skeleton.dart';
 import 'package:pokedex_app/l10n/l10n.dart';
@@ -45,13 +45,6 @@ class PokemonListScroll extends StatelessWidget {
 
   final PokemonListState state;
 
-  bool _onScrollMetrics(BuildContext context, ScrollMetrics metrics) {
-    if (metrics.extentAfter < loadMoreThreshold) {
-      unawaited(context.read<PokemonListCubit>().loadMore());
-    }
-    return false;
-  }
-
   @override
   Widget build(BuildContext context) {
     return NotificationListener<ScrollMetricsNotification>(
@@ -82,5 +75,12 @@ class PokemonListScroll extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  bool _onScrollMetrics(BuildContext context, ScrollMetrics metrics) {
+    if (metrics.extentAfter < loadMoreThreshold) {
+      unawaited(context.read<PokemonListCubit>().loadMore());
+    }
+    return false;
   }
 }

@@ -1,6 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:go_router/go_router.dart';
+import 'package:pokedex_app/app/router/app_router.dart';
 import 'package:pokedex_app/features/favorites/favorites.dart';
+import 'package:pokedex_app/features/home/view/home_layout_scope.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';
 
@@ -53,6 +56,8 @@ class PokemonGridCard extends StatelessWidget {
       id: pokemon.id,
       name: pokemon.name,
       isFavorite: isFavorite,
+      isSelected: HomeLayoutScope.isSelected(context, pokemon.id),
+      onTap: () => context.go(AppRouter.pokemon(pokemon.id)),
       image: SizedBox.expand(
         child: PokemonImage(
           url: pokemon.imageUrl,

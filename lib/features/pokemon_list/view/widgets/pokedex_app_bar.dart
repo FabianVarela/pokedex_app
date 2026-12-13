@@ -1,10 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pokedex_app/core/widgets/language_menu_button.dart';
+import 'package:pokedex_app/core/widgets/refresh_button.dart';
+import 'package:pokedex_app/core/widgets/theme_toggle_button.dart';
+import 'package:pokedex_app/features/pokemon_list/cubit/pokemon_list_cubit.dart';
 import 'package:pokedex_app/features/search/search.dart';
-import 'package:pokedex_app/features/theme/theme.dart';
 import 'package:pokedex_app/l10n/l10n.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';
 
-/// The red header of the Pokédex: its name, the theme switch and the search.
+/// The red header of the Pokédex: its name, the search, the language and
+/// theme switches, and a refresh button on the web and desktop.
 ///
 /// On compact windows the search goes below the title; from the medium
 /// class up it sits beside it.
@@ -28,7 +32,7 @@ class PokedexAppBar extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       titleSpacing: spacing.md,
       title: Row(
-        children: [
+        children: <Widget>[
           PokeballIcon(size: 28, color: context.appColors.onBrand),
           SizedBox(width: spacing.sm),
           Text(context.l10n.appTitle),
@@ -43,7 +47,11 @@ class PokedexAppBar extends StatelessWidget implements PreferredSizeWidget {
           ],
         ],
       ),
-      actions: const [ThemeToggleButton()],
+      actions: [
+        RefreshButton(onRefresh: context.read<PokemonListCubit>().refresh),
+        const LanguageMenuButton(),
+        const ThemeToggleButton(),
+      ],
       bottom: isCompact
           ? PreferredSize(
               preferredSize: const Size.fromHeight(_searchHeight),
@@ -53,21 +61,6 @@ class PokedexAppBar extends StatelessWidget implements PreferredSizeWidget {
               ),
             )
           : null,
-    );
-  }
-}
-
-/// Switches between the light and dark theme.
-class ThemeToggleButton extends StatelessWidget {
-  const new({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final brightness = Theme.of(context).brightness;
-    return IconButton(
-      tooltip: context.l10n.themeToggleTooltip,
-      icon: Icon(brightness == .dark ? Icons.light_mode : Icons.dark_mode),
-      onPressed: () => context.read<ThemeCubit>().toggle(brightness),
     );
   }
 }
