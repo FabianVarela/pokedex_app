@@ -1,0 +1,65 @@
+name: pages
+
+# Publishes the production web build on GitHub Pages after the main workflow
+# passes on main, so only a green build is ever deployed. It can also be run
+# by hand from the Actions tab.
+on:
+  workflow_run:
+    workflows: [pokedex_app]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📚 Git Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: 🐦 Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.x"
+          channel: stable
+          cache: true
+
+      - name: 📦 Install Dependencies
+        run: flutter pub get
+
+      - name: 🌐 Build Web
+        run: >-
+          flutter build web --release
+          --target lib/main_production.dart
+          --base-href "/${{ github.event.repository.name }}/"
+
+      - name: ⚙️ Configure Pages
+        uses: actions/configure-pages@v6
+
+      - name: 📤 Upload Artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 🚀 Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
