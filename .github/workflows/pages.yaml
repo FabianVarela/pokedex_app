@@ -41,9 +41,12 @@ jobs:
 
       - name: 🌐 Build Web
         run: >-
-          flutter build web --release
+          flutter build web --release --wasm
           --target lib/main_production.dart
           --base-href "/${{ github.event.repository.name }}/"
+
+      - name: 🔀 Serve Deep Links
+        run: cp build/web/index.html build/web/404.html
 
       - name: ⚙️ Configure Pages
         uses: actions/configure-pages@v6

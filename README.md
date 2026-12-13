@@ -237,6 +237,9 @@ View ──calls──▶ Cubit ──calls──▶ PokemonRepository (domain i
 - **GitHub Pages:** the `pages` workflow builds the production target with the repository as base href and deploys it
   after the main workflow passes on `main`. Pages cannot send the cross-origin isolation headers OPFS needs, so there
   Drift stores the database in IndexedDB.
+- **WebAssembly:** the site is built with `--wasm`. Chromium browsers (137+) run the app compiled to Wasm with the
+  Skwasm renderer; the others load the JavaScript build from the same output, chosen when the page loads. Without
+  cross-origin isolation Skwasm runs single-threaded, so `web/flutter_bootstrap.js` silences the warning about it.
 - **Layout by width, not platform:** the same breakpoints serve a phone, a resized browser window or a tablet. The
   list beside the detail starts at 900 px.
 - **Desktop interaction:** cards lift on hover and keyboard focus and can be opened with the
@@ -249,9 +252,10 @@ View ──calls──▶ Cubit ──calls──▶ PokemonRepository (domain i
 **Limitations and how I would mitigate them:**
 
 - **First load size:** the engine and the app download before the first frame. Split rarely used screens with
-  deferred imports and try the WebAssembly build (`flutter build web --wasm`) for faster startup and rendering.
-- **No OPFS on GitHub Pages:** IndexedDB is slower for SQLite. A host that can send the cross-origin isolation headers
-  (Firebase Hosting, Cloudflare Pages) lets Drift use OPFS.
+  deferred imports.
+- **No cross-origin isolation on GitHub Pages:** Drift falls back to IndexedDB, slower than OPFS, and Skwasm runs on a
+  single thread. A host that can send the isolation headers (Firebase Hosting, Cloudflare Pages) enables both.
+- **Wasm only on Chromium:** Safari and Firefox use the JavaScript build until Flutter enables Wasm for them by default.
 - **Images from a third party:** sprites come from the PokéAPI repository on GitHub, so their availability and CORS are
   out of our hands. Serve them from our own CDN, or through a proxy that also resizes them.
 - **No SEO:** a canvas app is not indexed. If search traffic mattered, a static landing page with one page per Pokémon
