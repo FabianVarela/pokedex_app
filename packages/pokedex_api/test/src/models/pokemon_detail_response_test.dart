@@ -26,6 +26,8 @@ void main() {
           ],
           spriteUrl: 'https://sprites/25.png',
           artworkUrl: 'https://artwork/25.png',
+          speciesId: 25,
+          cryUrl: 'https://cries/latest/25.ogg',
         ),
       );
     });
@@ -34,7 +36,9 @@ void main() {
       // Arrange
       final json = Fixtures.pokemonDetail()
         ..['base_experience'] = null
-        ..['sprites'] = <String, Object?>{'front_default': null};
+        ..['sprites'] = <String, Object?>{'front_default': null}
+        ..remove('species')
+        ..remove('cries');
 
       // Act
       final response = PokemonDetailResponse.fromJson(json);
@@ -43,6 +47,17 @@ void main() {
       expect(response.baseExperience, isNull);
       expect(response.spriteUrl, isNull);
       expect(response.artworkUrl, isNull);
+      expect(response.speciesId, isNull);
+      expect(response.cryUrl, isNull);
+    });
+
+    test('throws a FormatException when the species is invalid', () {
+      // Arrange
+      final json = Fixtures.pokemonDetail()
+        ..['species'] = <String, Object?>{'name': 'pikachu'};
+
+      // Act & Assert
+      expect(() => PokemonDetailResponse.fromJson(json), throwsFormatException);
     });
 
     test('throws a FormatException when a required field is missing', () {

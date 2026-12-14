@@ -57,5 +57,51 @@ abstract final class Fixtures {
         'official-artwork': {'front_default': 'https://artwork/25.png'},
       },
     },
+    'species': {
+      'name': 'pikachu',
+      'url': 'https://pokeapi.co/api/v2/pokemon-species/25/',
+    },
+    'cries': {
+      'latest': 'https://cries/latest/25.ogg',
+      'legacy': 'https://cries/legacy/25.ogg',
+    },
+  };
+
+  static Map<String, Object?> pokemonSpecies() => {
+    'id': 25,
+    'name': 'pikachu',
+    'is_legendary': false,
+    'names': [
+      _localized('name', 'Pikachu', 'en'),
+      _localized('name', 'Pikachu', 'es'),
+    ],
+    'genera': [
+      _localized('genus', 'Mouse Pokémon', 'en'),
+      _localized('genus', 'Pokémon Ratón', 'es'),
+    ],
+    'flavor_text_entries': [
+      _localized('flavor_text', 'When several of\nthese POKéMON', 'en'),
+      _localized('flavor_text', 'It keeps its tail\fraised.', 'en'),
+      _localized('flavor_text', 'Levanta la cola.', 'es'),
+    ],
+  };
+
+  static Map<String, Object?> ability() => {
+    'id': 9,
+    'name': 'static',
+    'is_main_series': true,
+    'names': [
+      _localized('name', 'Static', 'en'),
+      _localized('name', 'Electricidad Estática', 'es'),
+    ],
+  };
+
+  static Map<String, Object?> _localized(
+    String field,
+    String text,
+    String language,
+  ) => {
+    field: text,
+    'language': {'name': language, 'url': '.../language/1/'},
   };
 }
