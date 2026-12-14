@@ -21,7 +21,7 @@ jobs:
     with:
       flutter_version: "3.50.x"
       run_bloc_lint: true
-      coverage_excludes: "lib/bootstrap.dart lib/main_*.dart lib/l10n/gen/*.dart lib/app/dependencies/image_cache.dart packages/**"
+      coverage_excludes: "lib/bootstrap.dart lib/main_*.dart lib/l10n/gen/*.dart lib/app/dependencies/image_cache.dart lib/app/dependencies/cry_cache.dart packages/**"
 
   packages:
     strategy:

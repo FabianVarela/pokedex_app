@@ -6,3 +6,4 @@ analyzer:
   exclude:
     - lib/**.g.dart
     - build/**
+    - test/generated_migrations/**

@@ -44,7 +44,7 @@ void main() {
   group('detail', () {
     test('maps a detail of the domain to storage', () {
       // Act
-      final result = domainDetail().toStored();
+      final result = domainDetail().toStored(speciesId: 25);
 
       // Assert
       expect(result, storedDetail());

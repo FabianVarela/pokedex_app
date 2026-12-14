@@ -7,13 +7,15 @@ import 'package:integration_test/integration_test.dart';
 import 'package:pokedex_app/app/app.dart';
 import 'package:pokedex_app/features/favorites/favorites.dart';
 import 'package:pokedex_app/features/pokemon_detail/pokemon_detail.dart';
+import 'package:pokedex_app/features/pokemon_detail/view/widgets/cry_button.dart';
 import 'package:pokedex_app/features/pokemon_detail/view/widgets/favorite_button.dart';
+import 'package:pokedex_app/features/pokemon_detail/view/widgets/pokedex_entry_section.dart';
 import 'package:pokedex_app/features/pokemon_list/pokemon_list.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';
 
-/// End-to-end flows on the real app: the PokéAPI, the Drift database and
-/// the image cache, on a device, a simulator or a browser.
+/// End-to-end flows on the real app: the PokéAPI, the Drift database, the
+/// image cache and the audio, on a device, a simulator or a browser.
 ///
 /// Widgets are found by type and icon, not by text, so the flows pass in
 /// any language the device uses.
@@ -77,6 +79,7 @@ void main() {
     await tester.tap(find.byType(PokemonCard).first);
     await pumpUntilFound(tester, find.byType(PokemonDetailView));
     await pumpUntilFound(tester, find.byType(FavoriteButton).hitTestable());
+    await pumpUntilFound(tester, find.byType(PokedexEntrySection));
   }
 
   Finder tab(IconData icon) {
@@ -142,6 +145,41 @@ void main() {
 
       // Assert
       expect(favoriteCards, findsNothing);
+    });
+
+    testWidgets('shows the Pokédex entry, plays the cry and reads it aloud', (
+      tester,
+    ) async {
+      // Arrange
+      final listenButton = find.byIcon(Icons.record_voice_over);
+      await startApp(tester);
+      await openPikachu(tester);
+      final audio = tester
+          .element(find.byType(PokemonDetailView))
+          .read<PokedexAudioCubit>();
+
+      // Act
+      await tester.tap(find.byType(CryButton));
+      await pumpUntil(
+        tester,
+        () => audio.state.playing == null,
+        reason: 'the cry ends',
+      );
+
+      // Assert
+      expect(audio.state.failure, isNull);
+
+      // Act
+      await tester.ensureVisible(listenButton);
+      await tester.tap(listenButton);
+      await pumpUntil(
+        tester,
+        () => audio.state.playing == null,
+        reason: 'the entry is read',
+      );
+
+      // Assert
+      expect(audio.state.failure, isNull);
     });
   });
 }

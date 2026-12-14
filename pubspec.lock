@@ -408,11 +408,27 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.4.8"
+  flutter_soloud:
+    dependency: "direct main"
+    description:
+      name: flutter_soloud
+      sha256: b245d2643ccf478f1e1181acdda43fa4c3ee005e06211ac596382616e8c38533
+      url: "https://pub.dev"
+    source: hosted
+    version: "5.5.2"
   flutter_test:
     dependency: "direct dev"
     description: flutter
     source: sdk
     version: "0.0.0"
+  flutter_tts_plus:
+    dependency: "direct main"
+    description:
+      name: flutter_tts_plus
+      sha256: bce777c9d330e95f88a860e62c75467f0e347d3769149daea302eebdc31738c7
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
   flutter_web_plugins:
     dependency: "direct main"
     description: flutter

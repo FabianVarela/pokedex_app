@@ -135,5 +135,41 @@ void main() {
         );
       });
     });
+
+    group('getPokemonSpecies', () {
+      test('requests the species by id and parses it', () async {
+        // Arrange
+        when(anyFetch(adapter))
+            .thenAnswer((_) async => jsonBody(Fixtures.pokemonSpecies()));
+
+        // Act
+        final response = await client.getPokemonSpecies(25);
+
+        // Assert
+        expect(response.genera['es'], 'Pokémon Ratón');
+        expect(
+          sentRequest(adapter).uri.toString(),
+          '${PokeApiClient.baseUrl}pokemon-species/25/',
+        );
+      });
+    });
+
+    group('getAbility', () {
+      test('requests the ability by name and parses it', () async {
+        // Arrange
+        when(anyFetch(adapter))
+            .thenAnswer((_) async => jsonBody(Fixtures.ability()));
+
+        // Act
+        final response = await client.getAbility('static');
+
+        // Assert
+        expect(response.names['es'], 'Electricidad Estática');
+        expect(
+          sentRequest(adapter).uri.toString(),
+          '${PokeApiClient.baseUrl}ability/static/',
+        );
+      });
+    });
   });
 }

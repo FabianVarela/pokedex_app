@@ -1,9 +1,11 @@
 import 'package:drift/drift.dart';
 import 'package:pokedex_storage/src/database/pokedex_database.dart';
 import 'package:pokedex_storage/src/models/cached.dart';
+import 'package:pokedex_storage/src/models/stored_ability.dart';
 import 'package:pokedex_storage/src/models/stored_page.dart';
 import 'package:pokedex_storage/src/models/stored_pokemon.dart';
 import 'package:pokedex_storage/src/models/stored_pokemon_detail.dart';
+import 'package:pokedex_storage/src/models/stored_species.dart';
 
 /// The local storage of the Pokédex.
 ///
@@ -109,6 +111,59 @@ class PokedexStorage {
             types: detail.types,
             stats: detail.stats,
             abilities: detail.abilities,
+            speciesId: Value(detail.speciesId),
+            cryUrl: Value(detail.cryUrl),
+            fetchedAt: _clock(),
+          ),
+        );
+  }
+
+  /// The species saved for [id], or null if there is none.
+  Future<Cached<StoredSpecies>?> readSpecies(int id) async {
+    final row = await _database.managers.pokemonSpecies
+        .filter((s) => s.id(id))
+        .getSingleOrNull();
+
+    if (row == null) return null;
+    return Cached(value: row.toStoredSpecies(), fetchedAt: row.fetchedAt);
+  }
+
+  /// Saves [species], replacing what was there.
+  Future<void> writeSpecies(StoredSpecies species) {
+    return _database
+        .into(_database.pokemonSpecies)
+        .insertOnConflictUpdate(
+          PokemonSpeciesCompanion.insert(
+            id: Value(species.id),
+            names: species.names,
+            genera: species.genera,
+            flavorTexts: species.flavorTexts,
+            fetchedAt: _clock(),
+          ),
+        );
+  }
+
+  /// The ability saved as [name], or null if there is none.
+  Future<Cached<StoredAbility>?> readAbility(String name) async {
+    final row = await _database.managers.abilities
+        .filter((a) => a.name(name))
+        .getSingleOrNull();
+
+    if (row == null) return null;
+    return Cached(
+      value: StoredAbility(name: row.name, names: row.names),
+      fetchedAt: row.fetchedAt,
+    );
+  }
+
+  /// Saves [ability], replacing what was there.
+  Future<void> writeAbility(StoredAbility ability) {
+    return _database
+        .into(_database.abilities)
+        .insertOnConflictUpdate(
+          AbilitiesCompanion.insert(
+            name: ability.name,
+            names: ability.names,
             fetchedAt: _clock(),
           ),
         );
@@ -237,5 +292,16 @@ extension on PokemonDetailRow {
     types: types,
     stats: stats,
     abilities: abilities,
+    speciesId: speciesId,
+    cryUrl: cryUrl,
+  );
+}
+
+extension on PokemonSpeciesRow {
+  StoredSpecies toStoredSpecies() => StoredSpecies(
+    id: id,
+    names: names,
+    genera: genera,
+    flavorTexts: flavorTexts,
   );
 }

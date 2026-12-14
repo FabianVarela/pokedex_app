@@ -1,5 +1,6 @@
 import 'package:pokedex_api/pokedex_api.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
+import 'package:pokedex_storage/pokedex_storage.dart';
 
 /// The API names of the stats, which are not valid Dart names.
 const Map<String, PokemonStatKind> _statKindsByApiName = {
@@ -54,8 +55,26 @@ extension PokemonDetailResponseMapper on PokemonDetailResponse {
         for (final ability in abilities)
           PokemonAbility(name: ability.name, isHidden: ability.isHidden),
       ],
+      cryUrl: cryUrl,
     );
   }
+}
+
+/// Translates a species of the API to storage, which keeps it as it is.
+extension PokemonSpeciesResponseMapper on PokemonSpeciesResponse {
+  StoredSpecies toStored() {
+    return StoredSpecies(
+      id: id,
+      names: names,
+      genera: genera,
+      flavorTexts: flavorTexts,
+    );
+  }
+}
+
+/// Translates an ability of the API to storage, which keeps it as it is.
+extension AbilityResponseMapper on AbilityResponse {
+  StoredAbility toStored() => StoredAbility(name: name, names: names);
 }
 
 /// The type with the given [name], or [PokemonType.unknown].

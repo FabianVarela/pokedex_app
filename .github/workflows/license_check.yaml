@@ -10,12 +10,16 @@ on:
       - main
     paths:
       - "pubspec.yaml"
+      - "pubspec.lock"
+      - "packages/*/pubspec.yaml"
       - ".github/workflows/license_check.yaml"
   push:
     branches:
       - main
     paths:
       - "pubspec.yaml"
+      - "pubspec.lock"
+      - "packages/*/pubspec.yaml"
       - ".github/workflows/license_check.yaml"
 
 # The Flutter version makes the workflow install Flutter instead of Dart,

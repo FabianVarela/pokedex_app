@@ -1,14 +1,19 @@
 import 'package:pokedex_app/app/extensions/extensions.dart';
+import 'package:pokedex_app/features/pokemon_detail/view/widgets/pokedex_entry_section.dart';
 import 'package:pokedex_app/l10n/l10n.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';
 
-/// The white card of the detail: the types, the physical data, the
-/// abilities and the base stats.
+/// The white card of the detail: the types, the entry of the Pokédex, the
+/// physical data, the abilities and the base stats.
 class PokemonInfoCard extends StatelessWidget {
-  const new({required this.detail, super.key});
+  const new({required this.detail, this.entry, super.key});
 
   final PokemonDetail detail;
+
+  /// The texts in the language of the app, once loaded: the entry and the
+  /// names of the abilities.
+  final PokedexEntry? entry;
 
   @override
   Widget build(BuildContext context) {
@@ -17,6 +22,9 @@ class PokemonInfoCard extends StatelessWidget {
 
     final isDarkType = ThemeData.estimateBrightnessForColor(typeColor) == .dark;
     final accent = isDarkType ? typeColor : context.appColors.textPrimary;
+
+    final entry = this.entry;
+    final description = entry?.description;
 
     return Container(
       margin: .all(context.appSpacing.xxs),
@@ -37,10 +45,19 @@ class PokemonInfoCard extends StatelessWidget {
                 TypeChip(type: type.name, label: type.label(context.l10n)),
             ],
           ),
+          if (entry != null && description != null) ...[
+            SizedBox(height: context.appSpacing.md),
+            _SectionTitle(text: context.l10n.pokedexEntryTitle, color: accent),
+            SizedBox(height: context.appSpacing.sm),
+            PokedexEntrySection(entry: entry, description: description),
+          ],
           SizedBox(height: context.appSpacing.md),
           _SectionTitle(text: context.l10n.aboutTitle, color: accent),
           SizedBox(height: context.appSpacing.sm),
-          PokemonAbout(detail: detail),
+          PokemonAbout(
+            detail: detail,
+            abilityNames: entry?.abilityNames ?? const {},
+          ),
           SizedBox(height: context.appSpacing.lg),
           _SectionTitle(text: context.l10n.baseStatsTitle, color: accent),
           SizedBox(height: context.appSpacing.sm),
@@ -77,9 +94,13 @@ class _SectionTitle extends StatelessWidget {
 
 /// The weight, the height and the abilities, in three columns.
 class PokemonAbout extends StatelessWidget {
-  const new({required this.detail, super.key});
+  const new({required this.detail, this.abilityNames = const {}, super.key});
 
   final PokemonDetail detail;
+
+  /// The name of each ability in the language of the app, by its API name.
+  /// An ability without one shows its API name.
+  final Map<String, String> abilityNames;
 
   @override
   Widget build(BuildContext context) {
@@ -107,9 +128,9 @@ class PokemonAbout extends StatelessWidget {
               values: <String>[
                 for (final ability in detail.abilities)
                   if (ability.isHidden)
-                    context.l10n.hiddenAbility(PokedexFormat.name(ability.name))
+                    context.l10n.hiddenAbility(_abilityName(ability))
                   else
-                    PokedexFormat.name(ability.name),
+                    _abilityName(ability),
               ],
               label: context.l10n.abilitiesLabel,
             ),
@@ -117,6 +138,10 @@ class PokemonAbout extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  String _abilityName(PokemonAbility ability) {
+    return abilityNames[ability.name] ?? PokedexFormat.name(ability.name);
   }
 }
 
@@ -131,6 +156,7 @@ class _AboutItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return MergeSemantics(
       child: Column(
+        spacing: context.appSpacing.xs,
         children: <Widget>[
           for (final value in values)
             Row(
@@ -152,7 +178,6 @@ class _AboutItem extends StatelessWidget {
               ],
             ),
           const Spacer(),
-          SizedBox(height: context.appSpacing.xs),
           Text(
             label,
             style: context.appTextStyles.caption.copyWith(

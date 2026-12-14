@@ -4,6 +4,7 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:pokedex_app/app/audio/audio.dart';
 import 'package:pokedex_app/app/cubit/cubit.dart';
 import 'package:pokedex_app/l10n/l10n.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
@@ -16,17 +17,27 @@ import 'mocks.dart';
 class TestDependencies {
   new({
     PokemonRepository? pokemonRepository,
+    PokedexEntryRepository? pokedexEntryRepository,
+    PokedexVoice? voice,
+    CryPlayer? cryPlayer,
     BaseCacheManager? cacheManager,
     FavoritesCubit? favoritesCubit,
     ThemeCubit? themeCubit,
     LanguageCubit? languageCubit,
   }) : pokemonRepository = pokemonRepository ?? MockPokemonRepository(),
+       pokedexEntryRepository =
+           pokedexEntryRepository ?? _emptyEntryRepository(),
+       voice = voice ?? _silentVoice(),
+       cryPlayer = cryPlayer ?? _silentCryPlayer(),
        cacheManager = cacheManager ?? _emptyCacheManager(),
        favoritesCubit = favoritesCubit ?? _idleFavoritesCubit(),
        themeCubit = themeCubit ?? _systemThemeCubit(),
        languageCubit = languageCubit ?? _systemLanguageCubit();
 
   final PokemonRepository pokemonRepository;
+  final PokedexEntryRepository pokedexEntryRepository;
+  final PokedexVoice voice;
+  final CryPlayer cryPlayer;
   final BaseCacheManager cacheManager;
   final FavoritesCubit favoritesCubit;
   final ThemeCubit themeCubit;
@@ -36,6 +47,9 @@ class TestDependencies {
     return MultiRepositoryProvider(
       providers: [
         RepositoryProvider.value(value: pokemonRepository),
+        RepositoryProvider.value(value: pokedexEntryRepository),
+        RepositoryProvider.value(value: voice),
+        RepositoryProvider.value(value: cryPlayer),
         RepositoryProvider.value(value: cacheManager),
       ],
       child: MultiBlocProvider(
@@ -47,6 +61,29 @@ class TestDependencies {
         child: child,
       ),
     );
+  }
+
+  static PokedexEntryRepository _emptyEntryRepository() {
+    final repository = MockPokedexEntryRepository();
+    when(
+      () => repository.getEntry(
+        id: any(named: 'id'),
+        languageCode: any(named: 'languageCode'),
+      ),
+    ).thenAnswer((_) => const Stream.empty());
+    return repository;
+  }
+
+  static PokedexVoice _silentVoice() {
+    final voice = MockPokedexVoice();
+    when(voice.stop).thenAnswer((_) async {});
+    return voice;
+  }
+
+  static CryPlayer _silentCryPlayer() {
+    final cryPlayer = MockCryPlayer();
+    when(cryPlayer.stop).thenAnswer((_) async {});
+    return cryPlayer;
   }
 
   static BaseCacheManager _emptyCacheManager() {

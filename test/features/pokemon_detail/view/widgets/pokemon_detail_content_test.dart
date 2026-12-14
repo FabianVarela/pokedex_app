@@ -1,6 +1,10 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pokedex_app/app/layout/list_detail_scope.dart';
 import 'package:pokedex_app/app/widgets/offline_banner.dart';
+import 'package:pokedex_app/features/pokemon_detail/pokemon_detail.dart';
+import 'package:pokedex_app/features/pokemon_detail/view/widgets/cry_button.dart';
 import 'package:pokedex_app/features/pokemon_detail/view/widgets/favorite_button.dart';
 import 'package:pokedex_app/features/pokemon_detail/view/widgets/pokemon_detail_content.dart';
 import 'package:pokedex_app/features/pokemon_detail/view/widgets/pokemon_info_card.dart';
@@ -13,18 +17,29 @@ void main() {
   Future<void> pumpContent(
     WidgetTester tester, {
     PokemonDetail? pokemon,
+    PokedexEntry? pokedexEntry,
     bool isShowingStoredData = false,
     bool isTwoPane = false,
     Size size = const Size(400, 900),
     RefreshCallback? onRefresh,
   }) {
+    final audio = MockPokedexAudioCubit();
+    whenListen(
+      audio,
+      const Stream<PokedexAudioState>.empty(),
+      initialState: const PokedexAudioState(),
+    );
     return tester.pumpApp(
-      ListDetailScope(
-        isTwoPane: isTwoPane,
-        child: PokemonDetailContent(
-          detail: pokemon ?? detail(25),
-          isShowingStoredData: isShowingStoredData,
-          onRefresh: onRefresh ?? () async {},
+      BlocProvider<PokedexAudioCubit>.value(
+        value: audio,
+        child: ListDetailScope(
+          isTwoPane: isTwoPane,
+          child: PokemonDetailContent(
+            detail: pokemon ?? detail(25),
+            entry: pokedexEntry,
+            isShowingStoredData: isShowingStoredData,
+            onRefresh: onRefresh ?? () async {},
+          ),
         ),
       ),
       size: size,
@@ -42,6 +57,42 @@ void main() {
       expect(find.text('Pokemon 25'), findsOneWidget);
       expect(find.text('#025'), findsOneWidget);
       expect(find.byType(FavoriteButton), findsOneWidget);
+      expect(find.byType(CryButton), findsNothing);
+    });
+
+    testWidgets('offers the cry when the Pokémon has one', (tester) async {
+      // Act
+      await pumpContent(
+        tester,
+        pokemon: detail(25, cryUrl: 'https://cries.test/25.ogg'),
+      );
+
+      // Assert
+      expect(
+        tester.widget<CryButton>(find.byType(CryButton)).url,
+        'https://cries.test/25.ogg',
+      );
+    });
+
+    testWidgets('shows the entry in the card on narrow and wide panes', (
+      tester,
+    ) async {
+      // Arrange
+      await pumpContent(tester, pokedexEntry: entry());
+      final narrow = tester.widget<PokemonInfoCard>(
+        find.byType(PokemonInfoCard),
+      );
+
+      // Act
+      await pumpContent(
+        tester,
+        pokedexEntry: entry(),
+        size: const Size(1000, 800),
+      );
+
+      // Assert
+      final wide = tester.widget<PokemonInfoCard>(find.byType(PokemonInfoCard));
+      expect([narrow.entry, wide.entry], [entry(), entry()]);
     });
 
     testWidgets('paints the background in the color of the first type', (

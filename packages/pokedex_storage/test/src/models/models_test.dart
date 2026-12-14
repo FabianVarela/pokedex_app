@@ -15,6 +15,12 @@ void main() {
       );
       expect(detail(), detail());
       expect(detail(), isNot(detail(baseExperience: null)));
+      expect(detail(), isNot(detail(speciesId: null)));
+      expect(detail(), isNot(detail(cryUrl: null)));
+      expect(species(), species());
+      expect(species(), isNot(species(genus: 'Pokémon Eléctrico')));
+      expect(ability(), ability());
+      expect(ability(), isNot(ability(name: 'lightning-rod')));
       expect(
         Cached(value: 1, fetchedAt: DateTime(2026)),
         isNot(Cached(value: 1, fetchedAt: DateTime(2025))),

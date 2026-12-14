@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pokedex_api/src/models/named_resource.dart';
 
 /// The fields of `GET /pokemon/{id}` the app uses.
 ///
@@ -23,6 +24,12 @@ final class const PokemonDetailResponse({
   required final List<PokemonAbilityResponse> abilities,
   required final String? spriteUrl,
   required final String? artworkUrl,
+
+  /// The species it belongs to, which has its Pokédex entry.
+  final int? speciesId,
+
+  /// The URL of its latest cry, an Ogg Vorbis file.
+  final String? cryUrl,
 }) extends Equatable {
   /// Throws a [FormatException] if [json] has another shape.
   factory fromJson(Object? json) {
@@ -57,6 +64,14 @@ final class const PokemonDetailResponse({
             'other': {'official-artwork': {'front_default': final String url}},
           } =>
             url,
+          _ => null,
+        },
+        speciesId: switch (json['species']) {
+          null => null,
+          final species => NamedResource.fromJson(species).id,
+        },
+        cryUrl: switch (json['cries']) {
+          {'latest': final String url} => url,
           _ => null,
         },
       );
@@ -95,6 +110,8 @@ final class const PokemonDetailResponse({
     abilities,
     spriteUrl,
     artworkUrl,
+    speciesId,
+    cryUrl,
   ];
 }
 

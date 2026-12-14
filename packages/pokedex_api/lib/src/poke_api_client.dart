@@ -2,8 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:pokedex_api/src/exceptions/dio_exception_mapper.dart';
 import 'package:pokedex_api/src/exceptions/poke_api_exception.dart';
 import 'package:pokedex_api/src/interceptors/retry_interceptor.dart';
+import 'package:pokedex_api/src/models/ability_response.dart';
 import 'package:pokedex_api/src/models/pokemon_detail_response.dart';
 import 'package:pokedex_api/src/models/pokemon_list_response.dart';
+import 'package:pokedex_api/src/models/pokemon_species_response.dart';
 
 /// A client for the endpoints of the PokéAPI the app uses.
 ///
@@ -50,6 +52,14 @@ class PokeApiClient {
   /// Gets the detail of the Pokémon with the given [id].
   Future<PokemonDetailResponse> getPokemonDetail(int id) =>
       _get('pokemon/$id/', PokemonDetailResponse.fromJson);
+
+  /// Gets the species with the given [id], which has the Pokédex entry.
+  Future<PokemonSpeciesResponse> getPokemonSpecies(int id) =>
+      _get('pokemon-species/$id/', PokemonSpeciesResponse.fromJson);
+
+  /// Gets the ability with the given [name], such as `static`.
+  Future<AbilityResponse> getAbility(String name) =>
+      _get('ability/$name/', AbilityResponse.fromJson);
 
   Future<T> _get<T>(
     String path,

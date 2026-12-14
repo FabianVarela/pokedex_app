@@ -127,7 +127,12 @@ void main() {
       // Arrange
       await storage.writeDetail(detail());
       now = now.add(const Duration(days: 1));
-      final updated = detail(artworkUrl: null, baseExperience: null);
+      final updated = detail(
+        artworkUrl: null,
+        baseExperience: null,
+        speciesId: null,
+        cryUrl: null,
+      );
 
       // Act
       await storage.writeDetail(updated);
@@ -242,8 +247,73 @@ void main() {
     });
   });
 
+  group('species', () {
+    test('reads null for a species that was never saved', () async {
+      // Act & Assert
+      expect(await storage.readSpecies(25), isNull);
+    });
+
+    test('reads back a saved species, with when it was saved', () async {
+      // Arrange
+      await storage.writeSpecies(species());
+
+      // Act & Assert
+      expect(
+        await storage.readSpecies(25),
+        Cached(value: species(), fetchedAt: now),
+      );
+    });
+
+    test('replaces a saved species', () async {
+      // Arrange
+      await storage.writeSpecies(species());
+      now = now.add(const Duration(days: 1));
+      final updated = species(genus: 'Pokémon Eléctrico');
+
+      // Act
+      await storage.writeSpecies(updated);
+
+      // Assert
+      expect(
+        await storage.readSpecies(25),
+        Cached(value: updated, fetchedAt: now),
+      );
+    });
+  });
+
+  group('abilities', () {
+    test('reads null for an ability that was never saved', () async {
+      // Act & Assert
+      expect(await storage.readAbility('static'), isNull);
+    });
+
+    test('reads back a saved ability, with when it was saved', () async {
+      // Arrange
+      await storage.writeAbility(ability());
+      await storage.writeAbility(ability(name: 'lightning-rod'));
+
+      // Act & Assert
+      expect(
+        await storage.readAbility('static'),
+        Cached(value: ability(), fetchedAt: now),
+      );
+    });
+
+    test('replaces a saved ability', () async {
+      // Arrange
+      await storage.writeAbility(ability());
+      final updated = ability(spanishName: 'Estática');
+
+      // Act
+      await storage.writeAbility(updated);
+
+      // Assert
+      expect((await storage.readAbility('static'))!.value, updated);
+    });
+  });
+
   group('clearCache', () {
-    test('deletes pages and details but keeps the favorites', () async {
+    test('deletes the cache but keeps the favorites', () async {
       // Arrange
       await storage.writePage(
         offset: 0,
@@ -251,6 +321,8 @@ void main() {
         page: StoredPage(items: [pokemon(1)], hasMore: true),
       );
       await storage.writeDetail(detail());
+      await storage.writeSpecies(species());
+      await storage.writeAbility(ability());
       await storage.addFavorite(pokemon(25));
 
       // Act
@@ -259,6 +331,8 @@ void main() {
       // Assert
       expect(await storage.readPage(offset: 0, limit: 1), isNull);
       expect(await storage.readDetail(25), isNull);
+      expect(await storage.readSpecies(25), isNull);
+      expect(await storage.readAbility('static'), isNull);
       expect(await storage.search('pokemon-1'), isEmpty);
       expect(await storage.watchFavorites().first, [pokemon(25)]);
     });

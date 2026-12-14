@@ -68,4 +68,18 @@ void main() {
       ]);
     });
   });
+
+  group('PokemonSpeciesResponseMapper', () {
+    test('stores the texts as they come', () {
+      // Act & Assert
+      expect(speciesResponse().toStored(), storedSpecies());
+    });
+  });
+
+  group('AbilityResponseMapper', () {
+    test('stores the names as they come', () {
+      // Act & Assert
+      expect(abilityResponse('static').toStored(), storedAbility('static'));
+    });
+  });
 }
