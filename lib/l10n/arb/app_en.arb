@@ -335,5 +335,13 @@
     "voiceUnavailable": "This device has no voice for this language.",
     "@voiceUnavailable": {
         "description": "Message when the device cannot read the entry aloud in its language"
+    },
+    "closePokedexSwitch": "Close",
+    "@closePokedexSwitch": {
+        "description": "Label of the switch in the strip of iPhone Duo that closes the lid of the Pokédex over the screen"
+    },
+    "openPokedexLabel": "Open the Pokédex",
+    "@openPokedexLabel": {
+        "description": "Screen reader label of the closed lid of the Pokédex, which opens it when tapped"
     }
 }

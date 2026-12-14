@@ -101,5 +101,7 @@
     "playCryTooltip": "Reproducir grito",
     "stopCryTooltip": "Detener grito",
     "cryFailure": "No se pudo reproducir el grito.",
-    "voiceUnavailable": "Este dispositivo no tiene una voz para este idioma."
+    "voiceUnavailable": "Este dispositivo no tiene una voz para este idioma.",
+    "closePokedexSwitch": "Cerrar",
+    "openPokedexLabel": "Abrir la Pokédex"
 }
