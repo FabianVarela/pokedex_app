@@ -350,9 +350,20 @@ with no ignores.
 ## Next Steps 🔭
 
 The goal is an app that feels like a real Pokédex. It already looks like the device, opens like it on a foldable and
-speaks your language; next it talks, and last it gets what it needs to run in production:
+speaks your language. In order of priority, from the cheapest change on what exists to the largest new feature, and
+last what it needs to run in production:
 
-1. **Pokédex assistant.** Describes each Pokémon, answers questions, finds one by description ("blue turtle with
+1. **Evolutions and forms.** The detail shows the evolution chain, each step a link to its Pokémon, and the varieties:
+   shiny, regional forms and Mega Evolutions. _How:_ `evolution-chain` and `pokemon-species` (its `varieties`) from
+   the PokéAPI, mapped in `pokedex_repository` and stored in Drift like the rest, so they work offline.
+2. **Seen and caught.** As in the games: a Pokémon is seen once its detail is opened, the user marks the ones caught,
+   and the list shows the progress per generation. _How:_ a table in `pokedex_storage` next to the favorites, behind a
+   domain interface, and the lights of the device can show that progress.
+3. **The whole Pokédex offline.** A "Download everything" action that stores every Pokémon in the background, with
+   its progress. _How:_ batches with retries in the repository, run by
+   [workmanager](https://pub.dev/packages/workmanager) on mobile so it survives the app closing. It is also the data
+   the assistant's index is built from.
+4. **Pokédex assistant.** Describes each Pokémon, answers questions, finds one by description ("blue turtle with
    cannons") or by a photo of a figure or a card, aloud and by voice. _How:_ a `pokedex_assistant` package with
    [genkit](https://pub.dev/packages/genkit) in hybrid mode:
     - **Models:** Gemini in the cloud through [genkit_firebase_ai](https://pub.dev/packages/genkit_firebase_ai) (no
@@ -367,7 +378,7 @@ speaks your language; next it talks, and last it gets what it needs to run in pr
       up in the RAG index.
     - **Voice and UI:** [flutter_edge_ai_speech](https://pub.dev/packages/flutter_edge_ai_speech), and
       [mediapipe_audio](https://pub.dev/packages/mediapipe_audio) on the web; answers as native cards through A2UI.
-2. **Ready for production.** Know what fails and ship safely. _How:_
+5. **Ready for production.** Know what fails and ship safely. _How:_
     - **Errors and performance:** [sentry_flutter](https://pub.dev/packages/sentry_flutter), which covers mobile,
       desktop and the web without tying the app to Firebase, wired in `bootstrap` next to `FlutterError.onError` and the
       `BlocObserver`.
