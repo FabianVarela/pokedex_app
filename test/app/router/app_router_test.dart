@@ -1,6 +1,7 @@
 import 'package:duo_kit/duo_kit.dart';
 import 'package:duo_kit/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pokedex_app/app/router/app_router.dart';
 import 'package:pokedex_app/app/widgets/select_pokemon_view.dart';
@@ -293,6 +294,189 @@ void main() {
       );
       expect(detail.id, 25);
       verify(() => repository.getDetail(id: 25)).called(1);
+    });
+  });
+
+  group('AppShell on iOS', () {
+    final iOS = TargetPlatformVariant.only(TargetPlatform.iOS);
+
+    for (final size in const [
+      Size(390, 844),
+      Size(844, 390),
+      Size(1024, 768),
+    ]) {
+      testWidgets(
+        'keeps the plain design beyond foldables at $size',
+        variant: iOS,
+        (tester) async {
+          // Act
+          await pumpRouter(tester, size: size);
+
+          // Assert
+          expect(find.byType(FoldScaffold), findsNothing);
+          expect(find.byType(Switch), findsNothing);
+          expect(find.byType(PokedexLid), findsNothing);
+          expect(
+            find.ancestor(
+              of: find.byType(PokemonListView),
+              matching: find.byType(InsetScreen),
+            ),
+            size.width >= 900 ? findsOneWidget : findsNothing,
+          );
+          expect(
+            find.byType(PokedexHinge),
+            size.width >= 900 ? findsOneWidget : findsNothing,
+          );
+        },
+      );
+    }
+
+    testWidgets('lays the rail in the strip on the red shell', variant: iOS, (
+      tester,
+    ) async {
+      // Act
+      await pumpRouter(tester, pose: .duoCover);
+
+      // Assert
+      final theme = tester.widget<NavigationRailTheme>(
+        find.ancestor(
+          of: find.byType(NavigationRail),
+          matching: find.byType(NavigationRailTheme),
+        ),
+      );
+      expect(theme.data.backgroundColor, AppDevice.light.shell);
+      expect(
+        tester
+            .widget<ColoredBox>(
+              find
+                  .ancestor(
+                    of: find.byType(NavigationRail),
+                    matching: find.byType(ColoredBox),
+                  )
+                  .first,
+            )
+            .color,
+        AppDevice.light.shell,
+      );
+    });
+
+    testWidgets('frames the screen of the cover on the shell', variant: iOS, (
+      tester,
+    ) async {
+      // Act
+      await pumpRouter(tester, pose: .duoCover);
+
+      // Assert
+      expect(
+        find.ancestor(
+          of: find.byType(PokemonListView),
+          matching: find.byType(InsetScreen),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('frames each pane once on the inner display', variant: iOS, (
+      tester,
+    ) async {
+      // Act
+      await pumpRouter(tester, pose: .duoInnerLandscape);
+
+      // Assert
+      expect(find.byType(InsetScreen), findsNWidgets(2));
+    });
+
+    testWidgets('keeps the tabs when the device opens', variant: iOS, (
+      tester,
+    ) async {
+      // Arrange
+      await pumpRouter(tester, pose: .duoCover);
+      final tabs = tester.state(find.byType(StatefulNavigationShell));
+
+      // Act
+      tester.view.physicalSize = FoldTestPose.duoInnerLandscape.data.size;
+      await settleTransition(tester);
+
+      // Assert
+      expect(tester.state(find.byType(StatefulNavigationShell)), same(tabs));
+    });
+
+    testWidgets('closes the lid over the cover with the switch', variant: iOS, (
+      tester,
+    ) async {
+      // Arrange
+      await pumpRouter(tester, pose: .duoCover);
+
+      // Act
+      await tester.tap(find.byType(Switch));
+      await settleTransition(tester);
+
+      // Assert
+      expect(find.byType(PokedexLid), findsOneWidget);
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+    });
+
+    testWidgets('opens the lid when it is tapped', variant: iOS, (
+      tester,
+    ) async {
+      // Arrange
+      await pumpRouter(tester, pose: .duoCover);
+      await tester.tap(find.byType(Switch));
+      await settleTransition(tester);
+
+      // Act
+      await tester.tap(find.byType(PokedexLid));
+      await settleTransition(tester);
+
+      // Assert
+      expect(find.byType(PokedexLid), findsNothing);
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    });
+
+    testWidgets('opens the lid when a tab is chosen', variant: iOS, (
+      tester,
+    ) async {
+      // Arrange
+      await pumpRouter(tester, pose: .duoCover);
+      await tester.tap(find.byType(Switch));
+      await settleTransition(tester);
+
+      // Act
+      await tester.tap(find.byIcon(Icons.favorite_border));
+      await settleTransition(tester);
+
+      // Assert
+      expect(find.byType(PokedexLid), findsNothing);
+      expect(find.byType(FavoritesView), findsOneWidget);
+    });
+
+    testWidgets('offers the lid only on the cover', variant: iOS, (
+      tester,
+    ) async {
+      // Act
+      await pumpRouter(tester, pose: .duoInnerLandscape);
+
+      // Assert
+      expect(find.byType(Switch), findsNothing);
+    });
+
+    testWidgets('opens the lid when the device opens', variant: iOS, (
+      tester,
+    ) async {
+      // Arrange
+      await pumpRouter(tester, pose: .duoCover);
+      await tester.tap(find.byType(Switch));
+      await settleTransition(tester);
+
+      // Act
+      tester.view.physicalSize = FoldTestPose.duoInnerLandscape.data.size;
+      await settleTransition(tester);
+      tester.view.physicalSize = FoldTestPose.duoCover.data.size;
+      await settleTransition(tester);
+
+      // Assert
+      expect(find.byType(PokedexLid), findsNothing);
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
     });
   });
 }

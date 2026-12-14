@@ -1,3 +1,5 @@
+import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
+
 import 'package:duo_kit/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pokedex_app/app/layout/list_detail_scope.dart';
@@ -9,6 +11,14 @@ import '../../helpers/helpers.dart';
 
 void main() {
   const list = Text('list');
+  final spacing = AppTheme.light.extension<AppSpacing>()!;
+
+  Finder screenOf(String text) {
+    return find.ancestor(
+      of: find.text(text),
+      matching: find.byType(InsetScreen),
+    );
+  }
 
   Future<void> pumpShell(
     WidgetTester tester, {
@@ -138,6 +148,71 @@ void main() {
       // Assert
       expect(find.byType(InsetScreen), findsNWidgets(2));
       expect(find.byType(PokedexHinge), findsNothing);
+    });
+
+    testWidgets('meets the panes at the middle of a flat iPhone Duo', (
+      tester,
+    ) async {
+      // Act
+      await pumpShell(tester, pose: .duoInnerLandscape);
+
+      // Assert
+      final middle = FoldTestPose.duoInnerLandscape.data.size.width / 2;
+      expect(
+        tester.getRect(screenOf('list')).right,
+        moreOrLessEquals(middle - spacing.md / 2),
+      );
+      expect(
+        tester.getRect(screenOf('detail')).left,
+        moreOrLessEquals(middle + spacing.md / 2),
+      );
+      expect(find.byType(PokedexHinge), findsNothing);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+    testWidgets('meets the panes at the fold of a flat Android foldable', (
+      tester,
+    ) async {
+      // Arrange
+      tester.view.displayFeatures = const [
+        DisplayFeature(
+          bounds: Rect.fromLTWH(600, 0, 0, 768),
+          type: DisplayFeatureType.fold,
+          state: DisplayFeatureState.postureFlat,
+        ),
+      ];
+
+      // Act
+      await pumpShell(tester, size: const Size(1024, 768));
+
+      // Assert
+      expect(
+        tester.getRect(screenOf('list')).right,
+        moreOrLessEquals(600 - spacing.md / 2),
+      );
+      expect(
+        tester.getRect(screenOf('detail')).left,
+        moreOrLessEquals(600 + spacing.md / 2),
+      );
+    });
+
+    testWidgets('keeps the hinge on a flat fold across the window', (
+      tester,
+    ) async {
+      // Arrange
+      tester.view.displayFeatures = const [
+        DisplayFeature(
+          bounds: Rect.fromLTWH(0, 384, 1024, 0),
+          type: DisplayFeatureType.fold,
+          state: DisplayFeatureState.postureFlat,
+        ),
+      ];
+
+      // Act
+      await pumpShell(tester, size: const Size(1024, 768));
+
+      // Assert
+      expect(find.byType(PokedexHinge), findsOneWidget);
+      expect(tester.getSize(screenOf('list')).width, ListDetailShell.listWidth);
     });
 
     testWidgets('shares the layout with the panes', (tester) async {
