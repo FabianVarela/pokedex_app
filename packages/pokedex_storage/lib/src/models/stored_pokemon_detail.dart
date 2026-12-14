@@ -12,6 +12,8 @@ final class const StoredPokemonDetail({
   required final List<String> types,
   required final Map<String, int> stats,
   required final Map<String, bool> abilities,
+  final int? speciesId,
+  final String? cryUrl,
 }) extends Equatable {
   @override
   List<Object?> get props => [
@@ -25,5 +27,7 @@ final class const StoredPokemonDetail({
     types,
     stats,
     abilities,
+    speciesId,
+    cryUrl,
   ];
 }
