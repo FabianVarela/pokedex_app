@@ -12,9 +12,11 @@ import 'package:pokedex_ui/pokedex_ui.dart';
 /// [child] alone and each route is a screen of its own. Each pane lays out
 /// by its own size.
 ///
-/// On a half open foldable each half of the device is a pane: the list on
-/// the leading half of a book, or the detail on top of a laptop and the
-/// list below.
+/// The two panes look like the screens of the Pokédex opened like a book:
+/// each one in its frame on the red shell, with the hinge between them. On
+/// a half open foldable each half of the device is a pane, and the real
+/// fold takes the place of the hinge: the list on the leading half of a
+/// book, or the detail on top of a laptop and the list below.
 class ListDetailShell extends StatelessWidget {
   const new({
     required this.list,
@@ -50,29 +52,38 @@ class _ListDetailPanes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final listPane = PaneMediaQuery(child: list);
-    final detailPane = PaneMediaQuery(child: detail);
+    final listPane = InsetScreen(child: PaneMediaQuery(child: list));
+    final detailPane = InsetScreen(child: PaneMediaQuery(child: detail));
 
     final listWidth = context.isExtraLarge
         ? ListDetailShell.largeListWidth
         : ListDetailShell.listWidth;
 
-    return FoldSplitView(
-      first: context.isTabletop ? detailPane : listPane,
-      second: context.isTabletop ? listPane : detailPane,
-      unfoldedBuilder: (_, first, second) {
-        final (list, detail) = context.isTabletop
-            ? (second, first)
-            : (first, second);
+    return ColoredBox(
+      color: context.appDevice.shell,
+      child: SafeArea(
+        child: Padding(
+          padding: .all(context.appSpacing.xs),
+          child: FoldSplitView(
+            first: context.isTabletop ? detailPane : listPane,
+            second: context.isTabletop ? listPane : detailPane,
+            unfoldedBuilder: (_, first, second) {
+              final (list, detail) = context.isTabletop
+                  ? (second, first)
+                  : (first, second);
 
-        return Row(
-          children: <Widget>[
-            SizedBox(width: listWidth, child: list),
-            const VerticalDivider(width: 1),
-            Expanded(child: detail),
-          ],
-        );
-      },
+              return Row(
+                crossAxisAlignment: .stretch,
+                children: <Widget>[
+                  SizedBox(width: listWidth, child: list),
+                  PokedexHinge(width: context.appSpacing.md),
+                  Expanded(child: detail),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
     );
   }
 }

@@ -7,8 +7,9 @@ import 'package:pokedex_app/features/pokemon_list/cubit/search_cubit.dart';
 import 'package:pokedex_app/l10n/l10n.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';
 
-/// The red header of the Pokédex: its name, the search, the language and
-/// theme switches, and a refresh button on the web and desktop.
+/// The red header of the Pokédex: its lens and lights, its name, the
+/// search, the language and theme switches, and a refresh button on the web
+/// and desktop.
 ///
 /// On compact windows the search goes below the title; from the medium
 /// class up it sits beside it.
@@ -33,9 +34,9 @@ class PokedexAppBar extends StatelessWidget implements PreferredSizeWidget {
       titleSpacing: spacing.md,
       title: Row(
         children: <Widget>[
-          PokeballIcon(size: 28, color: context.appColors.onBrand),
+          const _DeviceStatus(),
           SizedBox(width: spacing.sm),
-          Text(context.l10n.appTitle),
+          Flexible(child: Text(context.l10n.appTitle, overflow: .ellipsis)),
           if (!isCompact) ...[
             SizedBox(width: spacing.lg),
             Flexible(
@@ -61,6 +62,37 @@ class PokedexAppBar extends StatelessWidget implements PreferredSizeWidget {
               ),
             )
           : null,
+    );
+  }
+}
+
+/// The lens of the Pokédex and its lights, which tell how the list loads:
+/// yellow while it loads, red when it failed or shows stored data, and
+/// green once it is up to date.
+class _DeviceStatus extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final lit = context.select<PokemonListCubit, PokedexLight?>(
+      (cubit) => switch (cubit.state) {
+        PokemonListState(status: .loading) ||
+        PokemonListState(isLoadingMore: true) => .yellow,
+        PokemonListState(status: .failure) ||
+        PokemonListState(isShowingStoredData: true) => .red,
+        PokemonListState(status: .success) => .green,
+        _ => null,
+      },
+    );
+
+    return Row(
+      mainAxisSize: .min,
+      crossAxisAlignment: .start,
+      spacing: context.appSpacing.xs,
+      children: <Widget>[
+        const PokedexLens(size: 36),
+        StatusLights(lit: lit, size: 8),
+      ],
     );
   }
 }
