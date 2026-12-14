@@ -41,6 +41,8 @@ dark mode only changes `AppColors` and `AppShadows`.
   shell, screen frames, lens and lights, and the parts are drawn with widgets and painters, an interpretation of the
   device with no official art. `PokedexLens` glows while it is active and stays lit without pulsing under "reduce
   motion"; `StatusLights` are hidden from screen readers, so the app tells the same state another way too.
+- **Navigation:** the bar and the rail mark the selected destination in Pokédex red. Their colors per state come from
+  `WidgetStateProperty.fromMap`, so two themes built alike are equal and `AnimatedTheme` has nothing to animate.
 - **Untranslated texts:** components receive their texts already translated. `pokedex_ui` does not depend on the app's
   localizations.
 
