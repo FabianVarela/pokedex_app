@@ -1,3 +1,4 @@
+import 'package:duo_kit/duo_kit.dart';
 import 'package:pokedex_app/app/layout/list_detail_scope.dart';
 import 'package:pokedex_app/app/responsive/responsive.dart';
 import 'package:pokedex_app/app/widgets/pane_media_query.dart';
@@ -8,8 +9,12 @@ import 'package:pokedex_ui/pokedex_ui.dart';
 ///
 /// When the window fits two panes it keeps [list] on the leading side and
 /// [child], the page of the current route, beside it; otherwise it shows
-/// [child] alone and each route is a screen of its own. The list lays out
-/// by the size of its pane.
+/// [child] alone and each route is a screen of its own. Each pane lays out
+/// by its own size.
+///
+/// On a half open foldable each half of the device is a pane: the list on
+/// the leading half of a book, or the detail on top of a laptop and the
+/// list below.
 class ListDetailShell extends StatelessWidget {
   const new({
     required this.list,
@@ -27,21 +32,47 @@ class ListDetailShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTwoPane = context.hasDetailPane;
+
     return ListDetailScope(
-      isTwoPane: context.isLarge,
+      isTwoPane: isTwoPane,
       selectedId: selectedId,
-      child: context.isLarge
-          ? Row(
-              children: <Widget>[
-                SizedBox(
-                  width: context.isExtraLarge ? largeListWidth : listWidth,
-                  child: PaneMediaQuery(child: list),
-                ),
-                const VerticalDivider(width: 1),
-                Expanded(child: child),
-              ],
-            )
-          : child,
+      child: isTwoPane ? _ListDetailPanes(list: list, detail: child) : child,
+    );
+  }
+}
+
+class _ListDetailPanes extends StatelessWidget {
+  const new({required this.list, required this.detail});
+
+  final Widget list;
+  final Widget detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final listPane = PaneMediaQuery(child: list);
+    final detailPane = PaneMediaQuery(child: detail);
+
+    final listWidth = context.isExtraLarge
+        ? ListDetailShell.largeListWidth
+        : ListDetailShell.listWidth;
+
+    return FoldSplitView(
+      first: context.isTabletop ? detailPane : listPane,
+      second: context.isTabletop ? listPane : detailPane,
+      unfoldedBuilder: (_, first, second) {
+        final (list, detail) = context.isTabletop
+            ? (second, first)
+            : (first, second);
+
+        return Row(
+          children: <Widget>[
+            SizedBox(width: listWidth, child: list),
+            const VerticalDivider(width: 1),
+            Expanded(child: detail),
+          ],
+        );
+      },
     );
   }
 }
