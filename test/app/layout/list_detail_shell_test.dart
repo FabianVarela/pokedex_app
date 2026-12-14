@@ -106,11 +106,38 @@ void main() {
       await pumpShell(tester, size: const Size(1024, 768));
 
       // Assert
-      final sizes = [
-        for (final text in ['list', 'detail'])
-          MediaQuery.sizeOf(tester.element(find.text(text))).width,
-      ];
-      expect(sizes, [ListDetailShell.listWidth, 1024 - 381]);
+      for (final text in ['list', 'detail']) {
+        final screen = find.ancestor(
+          of: find.text(text),
+          matching: find.byType(InsetScreen),
+        );
+        final frame = tester.widget<InsetScreen>(screen).bezel * 2;
+        expect(
+          MediaQuery.sizeOf(tester.element(find.text(text))),
+          tester.getSize(screen) - Offset(frame, frame) as Size,
+        );
+      }
+    });
+
+    testWidgets('frames each pane on the shell with the hinge between', (
+      tester,
+    ) async {
+      // Act
+      await pumpShell(tester, size: const Size(1024, 768));
+
+      // Assert
+      expect(find.byType(InsetScreen), findsNWidgets(2));
+      expect(find.byType(PokedexHinge), findsOneWidget);
+      expect(find.byType(VerticalDivider), findsNothing);
+    });
+
+    testWidgets('lets the fold take the place of the hinge', (tester) async {
+      // Act
+      await pumpShell(tester, pose: .duoHalfOpenedLandscape);
+
+      // Assert
+      expect(find.byType(InsetScreen), findsNWidgets(2));
+      expect(find.byType(PokedexHinge), findsNothing);
     });
 
     testWidgets('shares the layout with the panes', (tester) async {
