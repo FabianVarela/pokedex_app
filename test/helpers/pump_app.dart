@@ -1,4 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:duo_kit/duo_kit.dart';
+import 'package:duo_kit/testing.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -132,13 +134,15 @@ class TestDependencies {
 
 extension PumpApp on WidgetTester {
   /// Pumps [widget] as the home of the app, with its theme, translations
-  /// and [dependencies], in a window [size] wide.
+  /// and [dependencies], in a window [size] wide, or in the window of a
+  /// foldable [pose].
   Future<void> pumpApp(
     Widget widget, {
     TestDependencies? dependencies,
     Size size = const Size(400, 800),
+    FoldTestPose? pose,
   }) {
-    _setWindowSize(size);
+    _setWindow(size, pose);
     return pumpWidget(
       (dependencies ?? TestDependencies()).wrap(
         MaterialApp(
@@ -152,31 +156,52 @@ extension PumpApp on WidgetTester {
     );
   }
 
-  /// Pumps the app with [router], to test navigation.
+  /// Pumps the app with [router], to test navigation, with the
+  /// [verticalBarEdge] a fold bridge would report.
   Future<void> pumpRouterApp(
     GoRouter router, {
     TestDependencies? dependencies,
     Size size = const Size(400, 800),
+    FoldTestPose? pose,
+    FoldVerticalBarEdge verticalBarEdge = .unspecified,
     ThemeData? theme,
   }) {
-    _setWindowSize(size);
+    _setWindow(size, pose);
     return pumpWidget(
-      (dependencies ?? TestDependencies()).wrap(
-        MaterialApp.router(
-          theme: theme ?? AppTheme.light,
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('en'),
-          routerConfig: router,
+      FoldBridgeScope(
+        verticalBarEdge: verticalBarEdge,
+        child: (dependencies ?? TestDependencies()).wrap(
+          MaterialApp.router(
+            theme: theme ?? AppTheme.light,
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('en'),
+            routerConfig: router,
+          ),
         ),
       ),
     );
   }
 
-  void _setWindowSize(Size size) {
+  void _setWindow(Size size, FoldTestPose? pose) {
     view
-      ..physicalSize = size
+      ..physicalSize = pose?.data.size ?? size
       ..devicePixelRatio = 1;
+    if (pose != null) {
+      view
+        ..padding = _toViewPadding(pose.data.padding)
+        ..viewPadding = _toViewPadding(pose.data.viewPadding)
+        ..displayFeatures = pose.data.displayFeatures;
+    }
     addTearDown(view.reset);
+  }
+
+  FakeViewPadding _toViewPadding(EdgeInsets insets) {
+    return FakeViewPadding(
+      left: insets.left,
+      top: insets.top,
+      right: insets.right,
+      bottom: insets.bottom,
+    );
   }
 }

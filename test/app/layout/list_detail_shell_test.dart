@@ -1,3 +1,4 @@
+import 'package:duo_kit/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pokedex_app/app/layout/list_detail_scope.dart';
 import 'package:pokedex_app/app/view/list_detail_shell.dart';
@@ -9,11 +10,17 @@ import '../../helpers/helpers.dart';
 void main() {
   const list = Text('list');
 
-  Future<void> pumpShell(WidgetTester tester, {required Size size}) {
-    return tester.pumpApp(
+  Future<void> pumpShell(
+    WidgetTester tester, {
+    Size size = const Size(400, 800),
+    FoldTestPose? pose,
+  }) async {
+    await tester.pumpApp(
       const ListDetailShell(selectedId: 25, list: list, child: Text('detail')),
       size: size,
+      pose: pose,
     );
+    await tester.pump();
   }
 
   group('ListDetailShell', () {
@@ -56,6 +63,54 @@ void main() {
         tester.getSize(listPane.first).width,
         ListDetailShell.largeListWidth,
       );
+    });
+
+    testWidgets('keeps the list and the page apart from the fold of a book', (
+      tester,
+    ) async {
+      // Act
+      await pumpShell(tester, pose: .duoHalfOpenedLandscape);
+
+      // Assert
+      final fold =
+          FoldTestPose.duoHalfOpenedLandscape.data.displayFeatures.last.bounds;
+      expect(
+        tester.getRect(find.text('list')).right,
+        lessThanOrEqualTo(fold.left),
+      );
+      expect(
+        tester.getRect(find.text('detail')).left,
+        greaterThanOrEqualTo(fold.right),
+      );
+    });
+
+    testWidgets('puts the page above the list on a laptop', (tester) async {
+      // Act
+      await pumpShell(tester, pose: .duoHalfOpenedPortrait);
+
+      // Assert
+      final fold =
+          FoldTestPose.duoHalfOpenedPortrait.data.displayFeatures.last.bounds;
+      expect(
+        tester.getRect(find.text('detail')).bottom,
+        lessThanOrEqualTo(fold.top),
+      );
+      expect(
+        tester.getRect(find.text('list')).top,
+        greaterThanOrEqualTo(fold.bottom),
+      );
+    });
+
+    testWidgets('gives each pane its own size', (tester) async {
+      // Act
+      await pumpShell(tester, size: const Size(1024, 768));
+
+      // Assert
+      final sizes = [
+        for (final text in ['list', 'detail'])
+          MediaQuery.sizeOf(tester.element(find.text(text))).width,
+      ];
+      expect(sizes, [ListDetailShell.listWidth, 1024 - 381]);
     });
 
     testWidgets('shares the layout with the panes', (tester) async {

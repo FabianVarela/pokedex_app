@@ -1,3 +1,5 @@
+import 'package:duo_kit/duo_kit.dart';
+import 'package:duo_kit/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pokedex_app/app/router/app_router.dart';
@@ -18,11 +20,15 @@ void main() {
     WidgetTester tester, {
     String initialLocation = '/',
     Size size = const Size(400, 800),
+    FoldTestPose? pose,
+    FoldVerticalBarEdge verticalBarEdge = .unspecified,
   }) async {
     await tester.pumpRouterApp(
       AppRouter.create(initialLocation: initialLocation),
       dependencies: TestDependencies(pokemonRepository: repository),
       size: size,
+      pose: pose,
+      verticalBarEdge: verticalBarEdge,
     );
     await tester.pump();
   }
@@ -62,6 +68,59 @@ void main() {
       expect(find.byType(NavigationRail), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
     });
+
+    testWidgets(
+      'puts the navigation rail in the strip of the system',
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+      (tester) async {
+        // Act
+        await pumpRouter(tester, pose: .duoCover);
+
+        // Assert
+        expect(
+          find.descendant(
+            of: find.byType(FoldScaffold),
+            matching: find.byType(NavigationRail),
+          ),
+          findsOneWidget,
+        );
+        expect(find.byType(NavigationBar), findsNothing);
+      },
+    );
+
+    testWidgets('keeps the navigation at the bottom without room for a bar', (
+      tester,
+    ) async {
+      // Act
+      await pumpRouter(
+        tester,
+        pose: .duoInnerPortrait,
+        verticalBarEdge: .leading,
+      );
+
+      // Assert
+      expect(
+        find.descendant(
+          of: find.byType(FoldScaffold),
+          matching: find.byType(NavigationBar),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      'keeps the list beside the detail on a foldable with a strip',
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+      (tester) async {
+        // Act
+        await pumpRouter(tester, pose: .duoInnerLandscape);
+
+        // Assert
+        expect(find.byType(PokemonListView), findsOneWidget);
+        expect(find.byType(SelectPokemonView), findsOneWidget);
+        expect(find.byType(NavigationRail), findsOneWidget);
+      },
+    );
 
     testWidgets('switches to the favorites tab', (tester) async {
       // Arrange
