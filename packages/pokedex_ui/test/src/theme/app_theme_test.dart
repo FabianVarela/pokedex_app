@@ -10,6 +10,7 @@ void main() {
         // Act
         final extensions = [
           theme.extension<AppColors>(),
+          theme.extension<AppDevice>(),
           theme.extension<PokemonTypeColors>(),
           theme.extension<AppSpacing>(),
           theme.extension<AppRadius>(),
@@ -41,6 +42,8 @@ void main() {
       expect(AppTheme.dark.brightness, Brightness.dark);
       expect(AppTheme.light.extension<AppColors>(), AppColors.light);
       expect(AppTheme.dark.extension<AppColors>(), AppColors.dark);
+      expect(AppTheme.light.extension<AppDevice>(), AppDevice.light);
+      expect(AppTheme.dark.extension<AppDevice>(), AppDevice.dark);
     });
   });
 }

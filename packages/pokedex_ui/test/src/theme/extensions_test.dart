@@ -44,6 +44,70 @@ void main() {
     });
   });
 
+  group('AppDevice', () {
+    test('copyWith replaces only the given colors', () {
+      // Act
+      final result = AppDevice.light.copyWith(lens: Colors.green);
+
+      // Assert
+      expect(result.lens, Colors.green);
+      expect(result.shell, AppDevice.light.shell);
+    });
+
+    test('copyWith without arguments keeps every color', () {
+      // Act
+      final result = AppDevice.light.copyWith();
+
+      // Assert
+      expect(
+        [
+          result.shell,
+          result.shellEdge,
+          result.bezel,
+          result.screenBorder,
+          result.lens,
+          result.lensShade,
+          result.lensRing,
+          result.lensGlow,
+          result.lightRed,
+          result.lightYellow,
+          result.lightGreen,
+        ],
+        [
+          AppDevice.light.shell,
+          AppDevice.light.shellEdge,
+          AppDevice.light.bezel,
+          AppDevice.light.screenBorder,
+          AppDevice.light.lens,
+          AppDevice.light.lensShade,
+          AppDevice.light.lensRing,
+          AppDevice.light.lensGlow,
+          AppDevice.light.lightRed,
+          AppDevice.light.lightYellow,
+          AppDevice.light.lightGreen,
+        ],
+      );
+    });
+
+    test('lerp blends with another theme', () {
+      // Act
+      final result = AppDevice.light.lerp(AppDevice.dark, 1);
+
+      // Assert
+      expect(result.shell, AppDevice.dark.shell);
+      expect(result.bezel, AppDevice.dark.bezel);
+      expect(result.lensRing, AppDevice.dark.lensRing);
+    });
+
+    test('lerp keeps itself without another theme', () {
+      // Act
+      final result = AppDevice.light.lerp(null, 0.5);
+
+      // Assert
+      expect(result, same(AppDevice.light));
+    });
+  });
+
   group('PokemonTypeColors', () {
     test('of returns the color of a known type', () {
       // Act
