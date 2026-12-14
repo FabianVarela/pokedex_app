@@ -21,3 +21,9 @@ Map<String, int> decodeIntMap(Object? json) =>
 
 Map<String, bool> decodeBoolMap(Object? json) =>
     Map<String, bool>.from(json! as Map<String, Object?>);
+
+Map<String, String> decodeStringMap(Object? json) =>
+    Map<String, String>.from(json! as Map<String, Object?>);
+
+/// Texts by language code, such as the names of a species.
+const stringMapConverter = JsonConverter<Map<String, String>>(decodeStringMap);

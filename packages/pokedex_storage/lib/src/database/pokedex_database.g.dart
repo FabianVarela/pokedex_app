@@ -734,6 +734,26 @@ class $PokemonDetailsTable extends PokemonDetails
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   ).withConverter<Map<String, bool>>($PokemonDetailsTable.$converterabilities);
+  static const VerificationMeta _speciesIdMeta = const VerificationMeta(
+    'speciesId',
+  );
+  @override
+  late final GeneratedColumn<int> speciesId = GeneratedColumn<int>(
+    'species_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cryUrlMeta = const VerificationMeta('cryUrl');
+  @override
+  late final GeneratedColumn<String> cryUrl = GeneratedColumn<String>(
+    'cry_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _fetchedAtMeta = const VerificationMeta(
     'fetchedAt',
   );
@@ -757,6 +777,8 @@ class $PokemonDetailsTable extends PokemonDetails
     types,
     stats,
     abilities,
+    speciesId,
+    cryUrl,
     fetchedAt,
   ];
   @override
@@ -827,6 +849,18 @@ class $PokemonDetailsTable extends PokemonDetails
         ),
       );
     }
+    if (data.containsKey('species_id')) {
+      context.handle(
+        _speciesIdMeta,
+        speciesId.isAcceptableOrUnknown(data['species_id']!, _speciesIdMeta),
+      );
+    }
+    if (data.containsKey('cry_url')) {
+      context.handle(
+        _cryUrlMeta,
+        cryUrl.isAcceptableOrUnknown(data['cry_url']!, _cryUrlMeta),
+      );
+    }
     if (data.containsKey('fetched_at')) {
       context.handle(
         _fetchedAtMeta,
@@ -890,6 +924,14 @@ class $PokemonDetailsTable extends PokemonDetails
           data['${effectivePrefix}abilities'],
         )!,
       ),
+      speciesId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}species_id'],
+      ),
+      cryUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cry_url'],
+      ),
       fetchedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}fetched_at'],
@@ -922,6 +964,8 @@ class PokemonDetailRow extends DataClass
   final List<String> types;
   final Map<String, int> stats;
   final Map<String, bool> abilities;
+  final int? speciesId;
+  final String? cryUrl;
   final DateTime fetchedAt;
   const PokemonDetailRow({
     required this.id,
@@ -934,6 +978,8 @@ class PokemonDetailRow extends DataClass
     required this.types,
     required this.stats,
     required this.abilities,
+    this.speciesId,
+    this.cryUrl,
     required this.fetchedAt,
   });
   @override
@@ -965,6 +1011,12 @@ class PokemonDetailRow extends DataClass
         $PokemonDetailsTable.$converterabilities.toSql(abilities),
       );
     }
+    if (!nullToAbsent || speciesId != null) {
+      map['species_id'] = Variable<int>(speciesId);
+    }
+    if (!nullToAbsent || cryUrl != null) {
+      map['cry_url'] = Variable<String>(cryUrl);
+    }
     map['fetched_at'] = Variable<DateTime>(fetchedAt);
     return map;
   }
@@ -985,6 +1037,12 @@ class PokemonDetailRow extends DataClass
       types: Value(types),
       stats: Value(stats),
       abilities: Value(abilities),
+      speciesId: speciesId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(speciesId),
+      cryUrl: cryUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cryUrl),
       fetchedAt: Value(fetchedAt),
     );
   }
@@ -1005,6 +1063,8 @@ class PokemonDetailRow extends DataClass
       types: serializer.fromJson<List<String>>(json['types']),
       stats: serializer.fromJson<Map<String, int>>(json['stats']),
       abilities: serializer.fromJson<Map<String, bool>>(json['abilities']),
+      speciesId: serializer.fromJson<int?>(json['speciesId']),
+      cryUrl: serializer.fromJson<String?>(json['cryUrl']),
       fetchedAt: serializer.fromJson<DateTime>(json['fetchedAt']),
     );
   }
@@ -1022,6 +1082,8 @@ class PokemonDetailRow extends DataClass
       'types': serializer.toJson<List<String>>(types),
       'stats': serializer.toJson<Map<String, int>>(stats),
       'abilities': serializer.toJson<Map<String, bool>>(abilities),
+      'speciesId': serializer.toJson<int?>(speciesId),
+      'cryUrl': serializer.toJson<String?>(cryUrl),
       'fetchedAt': serializer.toJson<DateTime>(fetchedAt),
     };
   }
@@ -1037,6 +1099,8 @@ class PokemonDetailRow extends DataClass
     List<String>? types,
     Map<String, int>? stats,
     Map<String, bool>? abilities,
+    Value<int?> speciesId = const Value.absent(),
+    Value<String?> cryUrl = const Value.absent(),
     DateTime? fetchedAt,
   }) => PokemonDetailRow(
     id: id ?? this.id,
@@ -1051,6 +1115,8 @@ class PokemonDetailRow extends DataClass
     types: types ?? this.types,
     stats: stats ?? this.stats,
     abilities: abilities ?? this.abilities,
+    speciesId: speciesId.present ? speciesId.value : this.speciesId,
+    cryUrl: cryUrl.present ? cryUrl.value : this.cryUrl,
     fetchedAt: fetchedAt ?? this.fetchedAt,
   );
   PokemonDetailRow copyWithCompanion(PokemonDetailsCompanion data) {
@@ -1073,6 +1139,8 @@ class PokemonDetailRow extends DataClass
       types: data.types.present ? data.types.value : this.types,
       stats: data.stats.present ? data.stats.value : this.stats,
       abilities: data.abilities.present ? data.abilities.value : this.abilities,
+      speciesId: data.speciesId.present ? data.speciesId.value : this.speciesId,
+      cryUrl: data.cryUrl.present ? data.cryUrl.value : this.cryUrl,
       fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
     );
   }
@@ -1090,6 +1158,8 @@ class PokemonDetailRow extends DataClass
           ..write('types: $types, ')
           ..write('stats: $stats, ')
           ..write('abilities: $abilities, ')
+          ..write('speciesId: $speciesId, ')
+          ..write('cryUrl: $cryUrl, ')
           ..write('fetchedAt: $fetchedAt')
           ..write(')'))
         .toString();
@@ -1107,6 +1177,8 @@ class PokemonDetailRow extends DataClass
     types,
     stats,
     abilities,
+    speciesId,
+    cryUrl,
     fetchedAt,
   );
   @override
@@ -1123,6 +1195,8 @@ class PokemonDetailRow extends DataClass
           other.types == this.types &&
           other.stats == this.stats &&
           other.abilities == this.abilities &&
+          other.speciesId == this.speciesId &&
+          other.cryUrl == this.cryUrl &&
           other.fetchedAt == this.fetchedAt);
 }
 
@@ -1137,6 +1211,8 @@ class PokemonDetailsCompanion extends UpdateCompanion<PokemonDetailRow> {
   final Value<List<String>> types;
   final Value<Map<String, int>> stats;
   final Value<Map<String, bool>> abilities;
+  final Value<int?> speciesId;
+  final Value<String?> cryUrl;
   final Value<DateTime> fetchedAt;
   const PokemonDetailsCompanion({
     this.id = const Value.absent(),
@@ -1149,6 +1225,8 @@ class PokemonDetailsCompanion extends UpdateCompanion<PokemonDetailRow> {
     this.types = const Value.absent(),
     this.stats = const Value.absent(),
     this.abilities = const Value.absent(),
+    this.speciesId = const Value.absent(),
+    this.cryUrl = const Value.absent(),
     this.fetchedAt = const Value.absent(),
   });
   PokemonDetailsCompanion.insert({
@@ -1162,6 +1240,8 @@ class PokemonDetailsCompanion extends UpdateCompanion<PokemonDetailRow> {
     required List<String> types,
     required Map<String, int> stats,
     required Map<String, bool> abilities,
+    this.speciesId = const Value.absent(),
+    this.cryUrl = const Value.absent(),
     required DateTime fetchedAt,
   }) : name = Value(name),
        imageUrl = Value(imageUrl),
@@ -1182,6 +1262,8 @@ class PokemonDetailsCompanion extends UpdateCompanion<PokemonDetailRow> {
     Expression<String>? types,
     Expression<String>? stats,
     Expression<String>? abilities,
+    Expression<int>? speciesId,
+    Expression<String>? cryUrl,
     Expression<DateTime>? fetchedAt,
   }) {
     return RawValuesInsertable({
@@ -1195,6 +1277,8 @@ class PokemonDetailsCompanion extends UpdateCompanion<PokemonDetailRow> {
       if (types != null) 'types': types,
       if (stats != null) 'stats': stats,
       if (abilities != null) 'abilities': abilities,
+      if (speciesId != null) 'species_id': speciesId,
+      if (cryUrl != null) 'cry_url': cryUrl,
       if (fetchedAt != null) 'fetched_at': fetchedAt,
     });
   }
@@ -1210,6 +1294,8 @@ class PokemonDetailsCompanion extends UpdateCompanion<PokemonDetailRow> {
     Value<List<String>>? types,
     Value<Map<String, int>>? stats,
     Value<Map<String, bool>>? abilities,
+    Value<int?>? speciesId,
+    Value<String?>? cryUrl,
     Value<DateTime>? fetchedAt,
   }) {
     return PokemonDetailsCompanion(
@@ -1223,6 +1309,8 @@ class PokemonDetailsCompanion extends UpdateCompanion<PokemonDetailRow> {
       types: types ?? this.types,
       stats: stats ?? this.stats,
       abilities: abilities ?? this.abilities,
+      speciesId: speciesId ?? this.speciesId,
+      cryUrl: cryUrl ?? this.cryUrl,
       fetchedAt: fetchedAt ?? this.fetchedAt,
     );
   }
@@ -1266,6 +1354,12 @@ class PokemonDetailsCompanion extends UpdateCompanion<PokemonDetailRow> {
         $PokemonDetailsTable.$converterabilities.toSql(abilities.value),
       );
     }
+    if (speciesId.present) {
+      map['species_id'] = Variable<int>(speciesId.value);
+    }
+    if (cryUrl.present) {
+      map['cry_url'] = Variable<String>(cryUrl.value);
+    }
     if (fetchedAt.present) {
       map['fetched_at'] = Variable<DateTime>(fetchedAt.value);
     }
@@ -1285,7 +1379,634 @@ class PokemonDetailsCompanion extends UpdateCompanion<PokemonDetailRow> {
           ..write('types: $types, ')
           ..write('stats: $stats, ')
           ..write('abilities: $abilities, ')
+          ..write('speciesId: $speciesId, ')
+          ..write('cryUrl: $cryUrl, ')
           ..write('fetchedAt: $fetchedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PokemonSpeciesTable extends PokemonSpecies
+    with TableInfo<$PokemonSpeciesTable, PokemonSpeciesRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PokemonSpeciesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Map<String, String>, String>
+  names = GeneratedColumn<String>(
+    'names',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<Map<String, String>>($PokemonSpeciesTable.$converternames);
+  @override
+  late final GeneratedColumnWithTypeConverter<Map<String, String>, String>
+  genera = GeneratedColumn<String>(
+    'genera',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<Map<String, String>>($PokemonSpeciesTable.$convertergenera);
+  @override
+  late final GeneratedColumnWithTypeConverter<Map<String, String>, String>
+  flavorTexts =
+      GeneratedColumn<String>(
+        'flavor_texts',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Map<String, String>>(
+        $PokemonSpeciesTable.$converterflavorTexts,
+      );
+  static const VerificationMeta _fetchedAtMeta = const VerificationMeta(
+    'fetchedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> fetchedAt = GeneratedColumn<DateTime>(
+    'fetched_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    names,
+    genera,
+    flavorTexts,
+    fetchedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pokemon_species';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PokemonSpeciesRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('fetched_at')) {
+      context.handle(
+        _fetchedAtMeta,
+        fetchedAt.isAcceptableOrUnknown(data['fetched_at']!, _fetchedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fetchedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PokemonSpeciesRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PokemonSpeciesRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      names: $PokemonSpeciesTable.$converternames.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}names'],
+        )!,
+      ),
+      genera: $PokemonSpeciesTable.$convertergenera.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}genera'],
+        )!,
+      ),
+      flavorTexts: $PokemonSpeciesTable.$converterflavorTexts.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}flavor_texts'],
+        )!,
+      ),
+      fetchedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fetched_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PokemonSpeciesTable createAlias(String alias) {
+    return $PokemonSpeciesTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<Map<String, String>, String> $converternames =
+      stringMapConverter;
+  static TypeConverter<Map<String, String>, String> $convertergenera =
+      stringMapConverter;
+  static TypeConverter<Map<String, String>, String> $converterflavorTexts =
+      stringMapConverter;
+}
+
+class PokemonSpeciesRow extends DataClass
+    implements Insertable<PokemonSpeciesRow> {
+  final int id;
+  final Map<String, String> names;
+  final Map<String, String> genera;
+  final Map<String, String> flavorTexts;
+  final DateTime fetchedAt;
+  const PokemonSpeciesRow({
+    required this.id,
+    required this.names,
+    required this.genera,
+    required this.flavorTexts,
+    required this.fetchedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    {
+      map['names'] = Variable<String>(
+        $PokemonSpeciesTable.$converternames.toSql(names),
+      );
+    }
+    {
+      map['genera'] = Variable<String>(
+        $PokemonSpeciesTable.$convertergenera.toSql(genera),
+      );
+    }
+    {
+      map['flavor_texts'] = Variable<String>(
+        $PokemonSpeciesTable.$converterflavorTexts.toSql(flavorTexts),
+      );
+    }
+    map['fetched_at'] = Variable<DateTime>(fetchedAt);
+    return map;
+  }
+
+  PokemonSpeciesCompanion toCompanion(bool nullToAbsent) {
+    return PokemonSpeciesCompanion(
+      id: Value(id),
+      names: Value(names),
+      genera: Value(genera),
+      flavorTexts: Value(flavorTexts),
+      fetchedAt: Value(fetchedAt),
+    );
+  }
+
+  factory PokemonSpeciesRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PokemonSpeciesRow(
+      id: serializer.fromJson<int>(json['id']),
+      names: serializer.fromJson<Map<String, String>>(json['names']),
+      genera: serializer.fromJson<Map<String, String>>(json['genera']),
+      flavorTexts: serializer.fromJson<Map<String, String>>(
+        json['flavorTexts'],
+      ),
+      fetchedAt: serializer.fromJson<DateTime>(json['fetchedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'names': serializer.toJson<Map<String, String>>(names),
+      'genera': serializer.toJson<Map<String, String>>(genera),
+      'flavorTexts': serializer.toJson<Map<String, String>>(flavorTexts),
+      'fetchedAt': serializer.toJson<DateTime>(fetchedAt),
+    };
+  }
+
+  PokemonSpeciesRow copyWith({
+    int? id,
+    Map<String, String>? names,
+    Map<String, String>? genera,
+    Map<String, String>? flavorTexts,
+    DateTime? fetchedAt,
+  }) => PokemonSpeciesRow(
+    id: id ?? this.id,
+    names: names ?? this.names,
+    genera: genera ?? this.genera,
+    flavorTexts: flavorTexts ?? this.flavorTexts,
+    fetchedAt: fetchedAt ?? this.fetchedAt,
+  );
+  PokemonSpeciesRow copyWithCompanion(PokemonSpeciesCompanion data) {
+    return PokemonSpeciesRow(
+      id: data.id.present ? data.id.value : this.id,
+      names: data.names.present ? data.names.value : this.names,
+      genera: data.genera.present ? data.genera.value : this.genera,
+      flavorTexts: data.flavorTexts.present
+          ? data.flavorTexts.value
+          : this.flavorTexts,
+      fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PokemonSpeciesRow(')
+          ..write('id: $id, ')
+          ..write('names: $names, ')
+          ..write('genera: $genera, ')
+          ..write('flavorTexts: $flavorTexts, ')
+          ..write('fetchedAt: $fetchedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, names, genera, flavorTexts, fetchedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PokemonSpeciesRow &&
+          other.id == this.id &&
+          other.names == this.names &&
+          other.genera == this.genera &&
+          other.flavorTexts == this.flavorTexts &&
+          other.fetchedAt == this.fetchedAt);
+}
+
+class PokemonSpeciesCompanion extends UpdateCompanion<PokemonSpeciesRow> {
+  final Value<int> id;
+  final Value<Map<String, String>> names;
+  final Value<Map<String, String>> genera;
+  final Value<Map<String, String>> flavorTexts;
+  final Value<DateTime> fetchedAt;
+  const PokemonSpeciesCompanion({
+    this.id = const Value.absent(),
+    this.names = const Value.absent(),
+    this.genera = const Value.absent(),
+    this.flavorTexts = const Value.absent(),
+    this.fetchedAt = const Value.absent(),
+  });
+  PokemonSpeciesCompanion.insert({
+    this.id = const Value.absent(),
+    required Map<String, String> names,
+    required Map<String, String> genera,
+    required Map<String, String> flavorTexts,
+    required DateTime fetchedAt,
+  }) : names = Value(names),
+       genera = Value(genera),
+       flavorTexts = Value(flavorTexts),
+       fetchedAt = Value(fetchedAt);
+  static Insertable<PokemonSpeciesRow> custom({
+    Expression<int>? id,
+    Expression<String>? names,
+    Expression<String>? genera,
+    Expression<String>? flavorTexts,
+    Expression<DateTime>? fetchedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (names != null) 'names': names,
+      if (genera != null) 'genera': genera,
+      if (flavorTexts != null) 'flavor_texts': flavorTexts,
+      if (fetchedAt != null) 'fetched_at': fetchedAt,
+    });
+  }
+
+  PokemonSpeciesCompanion copyWith({
+    Value<int>? id,
+    Value<Map<String, String>>? names,
+    Value<Map<String, String>>? genera,
+    Value<Map<String, String>>? flavorTexts,
+    Value<DateTime>? fetchedAt,
+  }) {
+    return PokemonSpeciesCompanion(
+      id: id ?? this.id,
+      names: names ?? this.names,
+      genera: genera ?? this.genera,
+      flavorTexts: flavorTexts ?? this.flavorTexts,
+      fetchedAt: fetchedAt ?? this.fetchedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (names.present) {
+      map['names'] = Variable<String>(
+        $PokemonSpeciesTable.$converternames.toSql(names.value),
+      );
+    }
+    if (genera.present) {
+      map['genera'] = Variable<String>(
+        $PokemonSpeciesTable.$convertergenera.toSql(genera.value),
+      );
+    }
+    if (flavorTexts.present) {
+      map['flavor_texts'] = Variable<String>(
+        $PokemonSpeciesTable.$converterflavorTexts.toSql(flavorTexts.value),
+      );
+    }
+    if (fetchedAt.present) {
+      map['fetched_at'] = Variable<DateTime>(fetchedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PokemonSpeciesCompanion(')
+          ..write('id: $id, ')
+          ..write('names: $names, ')
+          ..write('genera: $genera, ')
+          ..write('flavorTexts: $flavorTexts, ')
+          ..write('fetchedAt: $fetchedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AbilitiesTable extends Abilities
+    with TableInfo<$AbilitiesTable, AbilityRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AbilitiesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Map<String, String>, String>
+  names = GeneratedColumn<String>(
+    'names',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<Map<String, String>>($AbilitiesTable.$converternames);
+  static const VerificationMeta _fetchedAtMeta = const VerificationMeta(
+    'fetchedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> fetchedAt = GeneratedColumn<DateTime>(
+    'fetched_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [name, names, fetchedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'abilities';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AbilityRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('fetched_at')) {
+      context.handle(
+        _fetchedAtMeta,
+        fetchedAt.isAcceptableOrUnknown(data['fetched_at']!, _fetchedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fetchedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {name};
+  @override
+  AbilityRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AbilityRow(
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      names: $AbilitiesTable.$converternames.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}names'],
+        )!,
+      ),
+      fetchedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fetched_at'],
+      )!,
+    );
+  }
+
+  @override
+  $AbilitiesTable createAlias(String alias) {
+    return $AbilitiesTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<Map<String, String>, String> $converternames =
+      stringMapConverter;
+}
+
+class AbilityRow extends DataClass implements Insertable<AbilityRow> {
+  final String name;
+  final Map<String, String> names;
+  final DateTime fetchedAt;
+  const AbilityRow({
+    required this.name,
+    required this.names,
+    required this.fetchedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['name'] = Variable<String>(name);
+    {
+      map['names'] = Variable<String>(
+        $AbilitiesTable.$converternames.toSql(names),
+      );
+    }
+    map['fetched_at'] = Variable<DateTime>(fetchedAt);
+    return map;
+  }
+
+  AbilitiesCompanion toCompanion(bool nullToAbsent) {
+    return AbilitiesCompanion(
+      name: Value(name),
+      names: Value(names),
+      fetchedAt: Value(fetchedAt),
+    );
+  }
+
+  factory AbilityRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AbilityRow(
+      name: serializer.fromJson<String>(json['name']),
+      names: serializer.fromJson<Map<String, String>>(json['names']),
+      fetchedAt: serializer.fromJson<DateTime>(json['fetchedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'name': serializer.toJson<String>(name),
+      'names': serializer.toJson<Map<String, String>>(names),
+      'fetchedAt': serializer.toJson<DateTime>(fetchedAt),
+    };
+  }
+
+  AbilityRow copyWith({
+    String? name,
+    Map<String, String>? names,
+    DateTime? fetchedAt,
+  }) => AbilityRow(
+    name: name ?? this.name,
+    names: names ?? this.names,
+    fetchedAt: fetchedAt ?? this.fetchedAt,
+  );
+  AbilityRow copyWithCompanion(AbilitiesCompanion data) {
+    return AbilityRow(
+      name: data.name.present ? data.name.value : this.name,
+      names: data.names.present ? data.names.value : this.names,
+      fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AbilityRow(')
+          ..write('name: $name, ')
+          ..write('names: $names, ')
+          ..write('fetchedAt: $fetchedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(name, names, fetchedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AbilityRow &&
+          other.name == this.name &&
+          other.names == this.names &&
+          other.fetchedAt == this.fetchedAt);
+}
+
+class AbilitiesCompanion extends UpdateCompanion<AbilityRow> {
+  final Value<String> name;
+  final Value<Map<String, String>> names;
+  final Value<DateTime> fetchedAt;
+  final Value<int> rowid;
+  const AbilitiesCompanion({
+    this.name = const Value.absent(),
+    this.names = const Value.absent(),
+    this.fetchedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AbilitiesCompanion.insert({
+    required String name,
+    required Map<String, String> names,
+    required DateTime fetchedAt,
+    this.rowid = const Value.absent(),
+  }) : name = Value(name),
+       names = Value(names),
+       fetchedAt = Value(fetchedAt);
+  static Insertable<AbilityRow> custom({
+    Expression<String>? name,
+    Expression<String>? names,
+    Expression<DateTime>? fetchedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (name != null) 'name': name,
+      if (names != null) 'names': names,
+      if (fetchedAt != null) 'fetched_at': fetchedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AbilitiesCompanion copyWith({
+    Value<String>? name,
+    Value<Map<String, String>>? names,
+    Value<DateTime>? fetchedAt,
+    Value<int>? rowid,
+  }) {
+    return AbilitiesCompanion(
+      name: name ?? this.name,
+      names: names ?? this.names,
+      fetchedAt: fetchedAt ?? this.fetchedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (names.present) {
+      map['names'] = Variable<String>(
+        $AbilitiesTable.$converternames.toSql(names.value),
+      );
+    }
+    if (fetchedAt.present) {
+      map['fetched_at'] = Variable<DateTime>(fetchedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AbilitiesCompanion(')
+          ..write('name: $name, ')
+          ..write('names: $names, ')
+          ..write('fetchedAt: $fetchedAt, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -1591,6 +2312,8 @@ abstract class _$PokedexDatabase extends GeneratedDatabase {
   late final $ListEntriesTable listEntries = $ListEntriesTable(this);
   late final $ListPagesTable listPages = $ListPagesTable(this);
   late final $PokemonDetailsTable pokemonDetails = $PokemonDetailsTable(this);
+  late final $PokemonSpeciesTable pokemonSpecies = $PokemonSpeciesTable(this);
+  late final $AbilitiesTable abilities = $AbilitiesTable(this);
   late final $FavoritesTable favorites = $FavoritesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -1600,6 +2323,8 @@ abstract class _$PokedexDatabase extends GeneratedDatabase {
     listEntries,
     listPages,
     pokemonDetails,
+    pokemonSpecies,
+    abilities,
     favorites,
   ];
   @override
@@ -1993,6 +2718,8 @@ typedef $$PokemonDetailsTableCreateCompanionBuilder =
       required List<String> types,
       required Map<String, int> stats,
       required Map<String, bool> abilities,
+      Value<int?> speciesId,
+      Value<String?> cryUrl,
       required DateTime fetchedAt,
     });
 typedef $$PokemonDetailsTableUpdateCompanionBuilder =
@@ -2007,6 +2734,8 @@ typedef $$PokemonDetailsTableUpdateCompanionBuilder =
       Value<List<String>> types,
       Value<Map<String, int>> stats,
       Value<Map<String, bool>> abilities,
+      Value<int?> speciesId,
+      Value<String?> cryUrl,
       Value<DateTime> fetchedAt,
     });
 
@@ -2070,6 +2799,16 @@ class $$PokemonDetailsTableFilterComposer
   get abilities => $composableBuilder(
     column: $table.abilities,
     builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get speciesId => $composableBuilder(
+    column: $table.speciesId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cryUrl => $composableBuilder(
+    column: $table.cryUrl,
+    builder: (column) => ColumnFilters(column),
   );
 
   ColumnFilters<DateTime> get fetchedAt => $composableBuilder(
@@ -2137,6 +2876,16 @@ class $$PokemonDetailsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get speciesId => $composableBuilder(
+    column: $table.speciesId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cryUrl => $composableBuilder(
+    column: $table.cryUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get fetchedAt => $composableBuilder(
     column: $table.fetchedAt,
     builder: (column) => ColumnOrderings(column),
@@ -2190,6 +2939,12 @@ class $$PokemonDetailsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<Map<String, bool>, String> get abilities =>
       $composableBuilder(column: $table.abilities, builder: (column) => column);
 
+  GeneratedColumn<int> get speciesId =>
+      $composableBuilder(column: $table.speciesId, builder: (column) => column);
+
+  GeneratedColumn<String> get cryUrl =>
+      $composableBuilder(column: $table.cryUrl, builder: (column) => column);
+
   GeneratedColumn<DateTime> get fetchedAt =>
       $composableBuilder(column: $table.fetchedAt, builder: (column) => column);
 }
@@ -2241,6 +2996,8 @@ class $$PokemonDetailsTableTableManager
                 Value<List<String>> types = const Value.absent(),
                 Value<Map<String, int>> stats = const Value.absent(),
                 Value<Map<String, bool>> abilities = const Value.absent(),
+                Value<int?> speciesId = const Value.absent(),
+                Value<String?> cryUrl = const Value.absent(),
                 Value<DateTime> fetchedAt = const Value.absent(),
               }) => PokemonDetailsCompanion(
                 id: id,
@@ -2253,6 +3010,8 @@ class $$PokemonDetailsTableTableManager
                 types: types,
                 stats: stats,
                 abilities: abilities,
+                speciesId: speciesId,
+                cryUrl: cryUrl,
                 fetchedAt: fetchedAt,
               ),
           createCompanionCallback:
@@ -2267,6 +3026,8 @@ class $$PokemonDetailsTableTableManager
                 required List<String> types,
                 required Map<String, int> stats,
                 required Map<String, bool> abilities,
+                Value<int?> speciesId = const Value.absent(),
+                Value<String?> cryUrl = const Value.absent(),
                 required DateTime fetchedAt,
               }) => PokemonDetailsCompanion.insert(
                 id: id,
@@ -2279,6 +3040,8 @@ class $$PokemonDetailsTableTableManager
                 types: types,
                 stats: stats,
                 abilities: abilities,
+                speciesId: speciesId,
+                cryUrl: cryUrl,
                 fetchedAt: fetchedAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -2317,6 +3080,411 @@ typedef $$PokemonDetailsTableProcessedTableManager =
         >,
       ),
       PokemonDetailRow,
+      PrefetchHooks Function()
+    >;
+typedef $$PokemonSpeciesTableCreateCompanionBuilder =
+    PokemonSpeciesCompanion Function({
+      Value<int> id,
+      required Map<String, String> names,
+      required Map<String, String> genera,
+      required Map<String, String> flavorTexts,
+      required DateTime fetchedAt,
+    });
+typedef $$PokemonSpeciesTableUpdateCompanionBuilder =
+    PokemonSpeciesCompanion Function({
+      Value<int> id,
+      Value<Map<String, String>> names,
+      Value<Map<String, String>> genera,
+      Value<Map<String, String>> flavorTexts,
+      Value<DateTime> fetchedAt,
+    });
+
+class $$PokemonSpeciesTableFilterComposer
+    extends Composer<_$PokedexDatabase, $PokemonSpeciesTable> {
+  $$PokemonSpeciesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<
+    Map<String, String>,
+    Map<String, String>,
+    String
+  >
+  get names => $composableBuilder(
+    column: $table.names,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<
+    Map<String, String>,
+    Map<String, String>,
+    String
+  >
+  get genera => $composableBuilder(
+    column: $table.genera,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<
+    Map<String, String>,
+    Map<String, String>,
+    String
+  >
+  get flavorTexts => $composableBuilder(
+    column: $table.flavorTexts,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PokemonSpeciesTableOrderingComposer
+    extends Composer<_$PokedexDatabase, $PokemonSpeciesTable> {
+  $$PokemonSpeciesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get names => $composableBuilder(
+    column: $table.names,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get genera => $composableBuilder(
+    column: $table.genera,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get flavorTexts => $composableBuilder(
+    column: $table.flavorTexts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PokemonSpeciesTableAnnotationComposer
+    extends Composer<_$PokedexDatabase, $PokemonSpeciesTable> {
+  $$PokemonSpeciesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Map<String, String>, String> get names =>
+      $composableBuilder(column: $table.names, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Map<String, String>, String> get genera =>
+      $composableBuilder(column: $table.genera, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Map<String, String>, String>
+  get flavorTexts => $composableBuilder(
+    column: $table.flavorTexts,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get fetchedAt =>
+      $composableBuilder(column: $table.fetchedAt, builder: (column) => column);
+}
+
+class $$PokemonSpeciesTableTableManager
+    extends
+        RootTableManager<
+          _$PokedexDatabase,
+          $PokemonSpeciesTable,
+          PokemonSpeciesRow,
+          $$PokemonSpeciesTableFilterComposer,
+          $$PokemonSpeciesTableOrderingComposer,
+          $$PokemonSpeciesTableAnnotationComposer,
+          $$PokemonSpeciesTableCreateCompanionBuilder,
+          $$PokemonSpeciesTableUpdateCompanionBuilder,
+          (
+            PokemonSpeciesRow,
+            BaseReferences<
+              _$PokedexDatabase,
+              $PokemonSpeciesTable,
+              PokemonSpeciesRow
+            >,
+          ),
+          PokemonSpeciesRow,
+          PrefetchHooks Function()
+        > {
+  $$PokemonSpeciesTableTableManager(
+    _$PokedexDatabase db,
+    $PokemonSpeciesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PokemonSpeciesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PokemonSpeciesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PokemonSpeciesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<Map<String, String>> names = const Value.absent(),
+                Value<Map<String, String>> genera = const Value.absent(),
+                Value<Map<String, String>> flavorTexts = const Value.absent(),
+                Value<DateTime> fetchedAt = const Value.absent(),
+              }) => PokemonSpeciesCompanion(
+                id: id,
+                names: names,
+                genera: genera,
+                flavorTexts: flavorTexts,
+                fetchedAt: fetchedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required Map<String, String> names,
+                required Map<String, String> genera,
+                required Map<String, String> flavorTexts,
+                required DateTime fetchedAt,
+              }) => PokemonSpeciesCompanion.insert(
+                id: id,
+                names: names,
+                genera: genera,
+                flavorTexts: flavorTexts,
+                fetchedAt: fetchedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PokemonSpeciesTable, PokemonSpeciesRow>(table),
+                  BaseReferences<
+                    _$PokedexDatabase,
+                    $PokemonSpeciesTable,
+                    PokemonSpeciesRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PokemonSpeciesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$PokedexDatabase,
+      $PokemonSpeciesTable,
+      PokemonSpeciesRow,
+      $$PokemonSpeciesTableFilterComposer,
+      $$PokemonSpeciesTableOrderingComposer,
+      $$PokemonSpeciesTableAnnotationComposer,
+      $$PokemonSpeciesTableCreateCompanionBuilder,
+      $$PokemonSpeciesTableUpdateCompanionBuilder,
+      (
+        PokemonSpeciesRow,
+        BaseReferences<
+          _$PokedexDatabase,
+          $PokemonSpeciesTable,
+          PokemonSpeciesRow
+        >,
+      ),
+      PokemonSpeciesRow,
+      PrefetchHooks Function()
+    >;
+typedef $$AbilitiesTableCreateCompanionBuilder = AbilitiesCompanion Function({
+  required String name,
+  required Map<String, String> names,
+  required DateTime fetchedAt,
+  Value<int> rowid,
+});
+typedef $$AbilitiesTableUpdateCompanionBuilder = AbilitiesCompanion Function({
+  Value<String> name,
+  Value<Map<String, String>> names,
+  Value<DateTime> fetchedAt,
+  Value<int> rowid,
+});
+
+class $$AbilitiesTableFilterComposer
+    extends Composer<_$PokedexDatabase, $AbilitiesTable> {
+  $$AbilitiesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<
+    Map<String, String>,
+    Map<String, String>,
+    String
+  >
+  get names => $composableBuilder(
+    column: $table.names,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AbilitiesTableOrderingComposer
+    extends Composer<_$PokedexDatabase, $AbilitiesTable> {
+  $$AbilitiesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get names => $composableBuilder(
+    column: $table.names,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AbilitiesTableAnnotationComposer
+    extends Composer<_$PokedexDatabase, $AbilitiesTable> {
+  $$AbilitiesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Map<String, String>, String> get names =>
+      $composableBuilder(column: $table.names, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get fetchedAt =>
+      $composableBuilder(column: $table.fetchedAt, builder: (column) => column);
+}
+
+class $$AbilitiesTableTableManager
+    extends
+        RootTableManager<
+          _$PokedexDatabase,
+          $AbilitiesTable,
+          AbilityRow,
+          $$AbilitiesTableFilterComposer,
+          $$AbilitiesTableOrderingComposer,
+          $$AbilitiesTableAnnotationComposer,
+          $$AbilitiesTableCreateCompanionBuilder,
+          $$AbilitiesTableUpdateCompanionBuilder,
+          (
+            AbilityRow,
+            BaseReferences<_$PokedexDatabase, $AbilitiesTable, AbilityRow>,
+          ),
+          AbilityRow,
+          PrefetchHooks Function()
+        > {
+  $$AbilitiesTableTableManager(_$PokedexDatabase db, $AbilitiesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AbilitiesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AbilitiesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AbilitiesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> name = const Value.absent(),
+                Value<Map<String, String>> names = const Value.absent(),
+                Value<DateTime> fetchedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AbilitiesCompanion(
+                name: name,
+                names: names,
+                fetchedAt: fetchedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String name,
+                required Map<String, String> names,
+                required DateTime fetchedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => AbilitiesCompanion.insert(
+                name: name,
+                names: names,
+                fetchedAt: fetchedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AbilitiesTable, AbilityRow>(table),
+                  BaseReferences<
+                    _$PokedexDatabase,
+                    $AbilitiesTable,
+                    AbilityRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AbilitiesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$PokedexDatabase,
+      $AbilitiesTable,
+      AbilityRow,
+      $$AbilitiesTableFilterComposer,
+      $$AbilitiesTableOrderingComposer,
+      $$AbilitiesTableAnnotationComposer,
+      $$AbilitiesTableCreateCompanionBuilder,
+      $$AbilitiesTableUpdateCompanionBuilder,
+      (
+        AbilityRow,
+        BaseReferences<_$PokedexDatabase, $AbilitiesTable, AbilityRow>,
+      ),
+      AbilityRow,
       PrefetchHooks Function()
     >;
 typedef $$FavoritesTableCreateCompanionBuilder = FavoritesCompanion Function({
@@ -2511,6 +3679,10 @@ class $PokedexDatabaseManager {
       $$ListPagesTableTableManager(_db, _db.listPages);
   $$PokemonDetailsTableTableManager get pokemonDetails =>
       $$PokemonDetailsTableTableManager(_db, _db.pokemonDetails);
+  $$PokemonSpeciesTableTableManager get pokemonSpecies =>
+      $$PokemonSpeciesTableTableManager(_db, _db.pokemonSpecies);
+  $$AbilitiesTableTableManager get abilities =>
+      $$AbilitiesTableTableManager(_db, _db.abilities);
   $$FavoritesTableTableManager get favorites =>
       $$FavoritesTableTableManager(_db, _db.favorites);
 }

@@ -4,19 +4,32 @@ import 'package:pokedex_storage/src/database/tables.dart';
 
 part 'pokedex_database.g.dart';
 
-@DriftDatabase(tables: [ListEntries, ListPages, PokemonDetails, Favorites])
+@DriftDatabase(
+  tables: [
+    ListEntries,
+    ListPages,
+    PokemonDetails,
+    PokemonSpecies,
+    Abilities,
+    Favorites,
+  ],
+)
 class PokedexDatabase extends _$PokedexDatabase {
   new(super.e);
 
-  /// Raise it with every change to the tables.
+  /// Raise it with every change to the tables, and save the new schema with
+  /// `dart run drift_dev schema dump`, so the migration is tested from every
+  /// earlier version.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   /// The tables that only hold data the API can send again.
   List<TableInfo<Table, Object?>> get cacheTables => [
     listEntries,
     listPages,
     pokemonDetails,
+    pokemonSpecies,
+    abilities,
   ];
 
   @override

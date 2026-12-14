@@ -44,10 +44,38 @@ class PokemonDetails extends Table {
       text().map(const JsonConverter<Map<String, int>>(decodeIntMap))();
   TextColumn get abilities =>
       text().map(const JsonConverter<Map<String, bool>>(decodeBoolMap))();
+  IntColumn get speciesId => integer().nullable()();
+  TextColumn get cryUrl => text().nullable()();
   DateTimeColumn get fetchedAt => dateTime()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+}
+
+/// The species whose Pokédex entry was opened, with their texts in every
+/// language, by language code.
+@DataClassName('PokemonSpeciesRow')
+class PokemonSpecies extends Table {
+  IntColumn get id => integer()();
+  TextColumn get names => text().map(stringMapConverter)();
+  TextColumn get genera => text().map(stringMapConverter)();
+  TextColumn get flavorTexts => text().map(stringMapConverter)();
+  DateTimeColumn get fetchedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// The abilities of the opened entries, with their names in every
+/// language, by language code.
+@DataClassName('AbilityRow')
+class Abilities extends Table {
+  TextColumn get name => text()();
+  TextColumn get names => text().map(stringMapConverter)();
+  DateTimeColumn get fetchedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {name};
 }
 
 /// The favorites. They are user data, not cache: nothing expires or clears
