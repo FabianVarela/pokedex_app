@@ -29,6 +29,9 @@ final class const PokemonDetail({
 
   /// The abilities it can have.
   required final List<PokemonAbility> abilities,
+
+  /// The URL of its cry, an Ogg Vorbis file, when the API has one.
+  final String? cryUrl,
 }) extends Equatable {
   @override
   List<Object?> get props => [
@@ -40,5 +43,6 @@ final class const PokemonDetail({
     types,
     stats,
     abilities,
+    cryUrl,
   ];
 }
