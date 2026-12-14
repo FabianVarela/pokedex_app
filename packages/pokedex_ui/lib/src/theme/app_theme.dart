@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_ui/src/theme/app_colors.dart';
+import 'package:pokedex_ui/src/theme/app_device.dart';
 import 'package:pokedex_ui/src/theme/app_radius.dart';
 import 'package:pokedex_ui/src/theme/app_shadows.dart';
 import 'package:pokedex_ui/src/theme/app_spacing.dart';
@@ -10,23 +11,26 @@ import 'package:pokedex_ui/src/tokens/typography_tokens.dart';
 
 /// The light and dark themes of the Pokédex.
 ///
-/// Both are built from the same tokens: only [AppColors] and [AppShadows]
-/// change between them.
+/// Both are built from the same tokens: only [AppColors], [AppDevice] and
+/// [AppShadows] change between them.
 abstract final class AppTheme {
   static ThemeData get light => _build(
     colors: AppColors.light,
+    device: AppDevice.light,
     shadows: AppShadows.light,
     brightness: .light,
   );
 
   static ThemeData get dark => _build(
     colors: AppColors.dark,
+    device: AppDevice.dark,
     shadows: AppShadows.dark,
     brightness: .dark,
   );
 
   static ThemeData _build({
     required AppColors colors,
+    required AppDevice device,
     required AppShadows shadows,
     required Brightness brightness,
   }) {
@@ -115,6 +119,7 @@ abstract final class AppTheme {
       ),
       extensions: [
         colors,
+        device,
         shadows,
         PokemonTypeColors.standard,
         textStyles,
