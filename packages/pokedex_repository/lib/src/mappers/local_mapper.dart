@@ -57,13 +57,14 @@ extension StoredPokemonDetailMapper on StoredPokemonDetail {
         for (final MapEntry(:key, :value) in abilities.entries)
           PokemonAbility(name: key, isHidden: value),
       ],
+      cryUrl: cryUrl,
     );
   }
 }
 
 /// Translates a detail of the domain to storage.
 extension PokemonDetailMapper on PokemonDetail {
-  StoredPokemonDetail toStored() {
+  StoredPokemonDetail toStored({int? speciesId}) {
     return StoredPokemonDetail(
       id: summary.id,
       name: summary.name,
@@ -77,6 +78,8 @@ extension PokemonDetailMapper on PokemonDetail {
       abilities: {
         for (final ability in abilities) ability.name: ability.isHidden,
       },
+      speciesId: speciesId,
+      cryUrl: cryUrl,
     );
   }
 }
