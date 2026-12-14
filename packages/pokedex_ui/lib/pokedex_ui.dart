@@ -23,6 +23,7 @@ export 'src/widgets/message_view.dart';
 export 'src/widgets/pokeball_icon.dart';
 export 'src/widgets/pokedex_hinge.dart';
 export 'src/widgets/pokedex_lens.dart';
+export 'src/widgets/pokedex_lid.dart';
 export 'src/widgets/pokedex_search_field.dart';
 export 'src/widgets/pokemon_card.dart';
 export 'src/widgets/pokemon_card_skeleton.dart';

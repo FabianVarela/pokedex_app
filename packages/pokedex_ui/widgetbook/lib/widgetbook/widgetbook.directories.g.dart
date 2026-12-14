@@ -22,6 +22,8 @@ import 'package:widgetbook_catalog/widgetbook/use_cases/pokedex_hinge.dart'
     as _widgetbook_catalog_widgetbook_use_cases_pokedex_hinge;
 import 'package:widgetbook_catalog/widgetbook/use_cases/pokedex_lens.dart'
     as _widgetbook_catalog_widgetbook_use_cases_pokedex_lens;
+import 'package:widgetbook_catalog/widgetbook/use_cases/pokedex_lid.dart'
+    as _widgetbook_catalog_widgetbook_use_cases_pokedex_lid;
 import 'package:widgetbook_catalog/widgetbook/use_cases/pokedex_search_field.dart'
     as _widgetbook_catalog_widgetbook_use_cases_pokedex_search_field;
 import 'package:widgetbook_catalog/widgetbook/use_cases/pokemon_card.dart'
@@ -116,6 +118,16 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'default',
             builder: _widgetbook_catalog_widgetbook_use_cases_pokedex_lens
                 .pokedexLens,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'PokedexLid',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'default',
+            builder:
+                _widgetbook_catalog_widgetbook_use_cases_pokedex_lid.pokedexLid,
           ),
         ],
       ),
