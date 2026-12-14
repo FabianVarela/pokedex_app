@@ -14,6 +14,10 @@ import 'package:pokedex_ui/pokedex_ui.dart';
 class AppShell extends StatelessWidget {
   const new({required this.navigationShell, super.key});
 
+  /// The height below which the rail in the strip of the system shows only
+  /// its icons, as the camera and the status take part of it.
+  static const _railLabelsHeight = 600.0;
+
   final StatefulNavigationShell navigationShell;
 
   @override
@@ -25,7 +29,7 @@ class AppShell extends StatelessWidget {
         resizeToAvoidBottomInset: false,
         body: FoldScaffold(
           body: navigationShell,
-          navigationBuilder: (_, placement) => switch (placement) {
+          navigationBuilder: (context, placement) => switch (placement) {
             .bottom => _BottomBar(
               selectedIndex: selectedIndex,
               onSelected: _goToTab,
@@ -33,6 +37,7 @@ class AppShell extends StatelessWidget {
             .left || .right => _Rail(
               selectedIndex: selectedIndex,
               onSelected: _goToTab,
+              hasLabels: MediaQuery.sizeOf(context).height >= _railLabelsHeight,
             ),
           },
         ),
@@ -94,10 +99,15 @@ class _BottomBar extends StatelessWidget {
 }
 
 class _Rail extends StatelessWidget {
-  const new({required this.selectedIndex, required this.onSelected});
+  const new({
+    required this.selectedIndex,
+    required this.onSelected,
+    this.hasLabels = true,
+  });
 
   final int selectedIndex;
   final ValueChanged<int> onSelected;
+  final bool hasLabels;
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +116,7 @@ class _Rail extends StatelessWidget {
       child: NavigationRail(
         selectedIndex: selectedIndex,
         onDestinationSelected: onSelected,
-        labelType: .all,
+        labelType: hasLabels ? .all : .none,
         destinations: [
           NavigationRailDestination(
             icon: const Icon(Icons.catching_pokemon),

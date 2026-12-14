@@ -77,6 +77,8 @@ void main() {
         await pumpRouter(tester, pose: .duoCover);
 
         // Assert
+        final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
+        expect(rail.labelType, NavigationRailLabelType.all);
         expect(
           find.descendant(
             of: find.byType(FoldScaffold),
@@ -85,6 +87,19 @@ void main() {
           findsOneWidget,
         );
         expect(find.byType(NavigationBar), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'shows only the icons of the rail in a short strip',
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+      (tester) async {
+        // Act
+        await pumpRouter(tester, pose: .duoCoverLandscapeLeft);
+
+        // Assert
+        final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
+        expect(rail.labelType, NavigationRailLabelType.none);
       },
     );
 
