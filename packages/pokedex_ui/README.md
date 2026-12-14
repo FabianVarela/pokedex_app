@@ -10,11 +10,12 @@ tokens/      Primitive values with no meaning: ColorTokens, TypeColorTokens,
              SpacingTokens, RadiusTokens, TypographyTokens, TextStyleTokens,
              MotionTokens
 theme/       ThemeExtensions that give each token a role in a theme:
-             AppColors, PokemonTypeColors, AppSpacing, AppRadius, AppShadows,
-             AppTextStyles; and AppTheme.light / AppTheme.dark
+             AppColors, AppDevice, PokemonTypeColors, AppSpacing, AppRadius,
+             AppShadows, AppTextStyles; and AppTheme.light / AppTheme.dark
 widgets/     Components that only read the roles: PokemonCard,
              PokemonCardSkeleton, PokemonSliverGrid, PokemonImage, TypeChip, StatBar,
-             MessageView, PokedexSearchField, PokeballIcon
+             MessageView, PokedexSearchField, PokeballIcon; and the parts of the
+             device: PokedexLens, StatusLights, InsetScreen, PokedexHinge
 ```
 
 Widgets never use a token directly: they read the role from the `context` (`context.appColors.brand`,
@@ -36,6 +37,10 @@ dark mode only changes `AppColors` and `AppShadows`.
 - **Desktop:** `PokemonCard` lifts on hover and keyboard focus, and shows a border when it is selected.
 - **Accessibility:** cards read as a single button with name and number, decorative icons are hidden from screen
   readers and the skeleton respects "reduce motion".
+- **The device:** the app can look like the classic Pokédex opened like a book. `AppDevice` holds the colors of its
+  shell, screen frames, lens and lights, and the parts are drawn with widgets and painters, an interpretation of the
+  device with no official art. `PokedexLens` glows while it is active and stays lit without pulsing under "reduce
+  motion"; `StatusLights` are hidden from screen readers, so the app tells the same state another way too.
 - **Untranslated texts:** components receive their texts already translated. `pokedex_ui` does not depend on the app's
   localizations.
 
