@@ -3,6 +3,7 @@ import 'package:pokedex_domain/pokedex_domain.dart';
 import 'package:pokedex_repository/src/mappers/failure_mapper.dart';
 import 'package:pokedex_repository/src/mappers/local_mapper.dart';
 import 'package:pokedex_repository/src/mappers/remote_mapper.dart';
+import 'package:pokedex_repository/src/repositories/guarded_storage.dart';
 import 'package:pokedex_storage/pokedex_storage.dart';
 
 /// A [PokemonRepository] that shows what is stored first and refreshes it
@@ -10,7 +11,7 @@ import 'package:pokedex_storage/pokedex_storage.dart';
 ///
 /// The remote data always wins: it replaces what is stored. The local
 /// storage is a best effort; if it fails, the data comes from the API alone.
-class CachedPokemonRepository implements PokemonRepository {
+class CachedPokemonRepository with GuardedStorage implements PokemonRepository {
   new({
     required this._client,
     required this._storage,
@@ -31,9 +32,7 @@ class CachedPokemonRepository implements PokemonRepository {
   /// barely change, so it is longer than [pageTtl].
   final Duration detailTtl;
 
-  /// How long a read or a write of the storage may take before it is given
-  /// up and the data comes from the API alone. A database that never opens,
-  /// as on a web server missing the SQLite files, must not freeze the app.
+  @override
   final Duration storageTimeout;
 
   @override
@@ -42,7 +41,7 @@ class CachedPokemonRepository implements PokemonRepository {
     required int limit,
     bool forceRefresh = false,
   }) async* {
-    final cached = await _readSafely(
+    final cached = await readSafely(
       () => _storage.readPage(offset: offset, limit: limit),
     );
 
@@ -58,7 +57,7 @@ class CachedPokemonRepository implements PokemonRepository {
       );
       final page = response.toDomain();
 
-      await _writeSafely(
+      await writeSafely(
         () => _storage.writePage(
           offset: offset,
           limit: limit,
@@ -76,7 +75,7 @@ class CachedPokemonRepository implements PokemonRepository {
     required int id,
     bool forceRefresh = false,
   }) async* {
-    final cached = await _readSafely(() => _storage.readDetail(id));
+    final cached = await readSafely(() => _storage.readDetail(id));
     if (cached != null) {
       yield Right(cached.value.toDomain());
       if (!forceRefresh && _isFresh(cached, detailTtl)) return;
@@ -86,7 +85,11 @@ class CachedPokemonRepository implements PokemonRepository {
       final response = await _client.getPokemonDetail(id);
       final detail = response.toDomain();
 
-      await _writeSafely(() => _storage.writeDetail(detail.toStored()));
+      await writeSafely(() {
+        return _storage.writeDetail(
+          detail.toStored(speciesId: response.speciesId),
+        );
+      });
       yield Right(detail);
     } on PokeApiException catch (error) {
       yield Left(error.toFailure());
@@ -107,21 +110,5 @@ class CachedPokemonRepository implements PokemonRepository {
 
   bool _isFresh(Cached<Object?> cached, Duration ttl) {
     return _clock().difference(cached.fetchedAt) < ttl;
-  }
-
-  Future<T?> _readSafely<T>(Future<T?> Function() read) async {
-    try {
-      return await read().timeout(storageTimeout);
-    } on Exception {
-      return null;
-    }
-  }
-
-  Future<void> _writeSafely(Future<void> Function() write) async {
-    try {
-      await write().timeout(storageTimeout);
-    } on Exception {
-      return;
-    }
   }
 }
