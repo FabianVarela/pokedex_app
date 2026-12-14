@@ -94,5 +94,12 @@
     "languageSpanish": "Español",
     "refreshTooltip": "Actualizar",
     "navigationPokedex": "Pokédex",
-    "navigationFavorites": "Favoritos"
+    "navigationFavorites": "Favoritos",
+    "pokedexEntryTitle": "Entrada de la Pokédex",
+    "listenButton": "Escuchar",
+    "stopListeningButton": "Detener",
+    "playCryTooltip": "Reproducir grito",
+    "stopCryTooltip": "Detener grito",
+    "cryFailure": "No se pudo reproducir el grito.",
+    "voiceUnavailable": "Este dispositivo no tiene una voz para este idioma."
 }

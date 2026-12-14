@@ -307,5 +307,33 @@
     "navigationFavorites": "Favorites",
     "@navigationFavorites": {
         "description": "Label of a tab of the navigation bar and rail"
+    },
+    "pokedexEntryTitle": "Pokédex entry",
+    "@pokedexEntryTitle": {
+        "description": "Title of the section with the category and the entry of the Pokédex"
+    },
+    "listenButton": "Listen",
+    "@listenButton": {
+        "description": "Button that reads the Pokédex entry aloud"
+    },
+    "stopListeningButton": "Stop",
+    "@stopListeningButton": {
+        "description": "Button that stops reading the Pokédex entry aloud"
+    },
+    "playCryTooltip": "Play cry",
+    "@playCryTooltip": {
+        "description": "Tooltip of the button that plays the cry of the Pokémon"
+    },
+    "stopCryTooltip": "Stop cry",
+    "@stopCryTooltip": {
+        "description": "Tooltip of the button that stops the cry of the Pokémon"
+    },
+    "cryFailure": "The cry could not be played.",
+    "@cryFailure": {
+        "description": "Message when the cry could not be downloaded or played"
+    },
+    "voiceUnavailable": "This device has no voice for this language.",
+    "@voiceUnavailable": {
+        "description": "Message when the device cannot read the entry aloud in its language"
     }
 }
