@@ -74,7 +74,8 @@ class _PokedexLensState extends State<PokedexLens>
   }
 }
 
-/// Paints a lens in its ring, with a halo as strong as [glow], from 0 to 1.
+/// Paints a lens in its ring, lit as much as [glow], from 0 to 1: the whole
+/// lens brightens towards [glowColor] and a halo spreads past the ring.
 class PokedexLensPainter extends CustomPainter {
   new({
     required this.lens,
@@ -101,10 +102,10 @@ class PokedexLensPainter extends CustomPainter {
     if (glow > 0) {
       canvas.drawCircle(
         center,
-        radius,
+        radius * 1.3,
         Paint()
-          ..color = glowColor.withValues(alpha: 0.7 * glow)
-          ..maskFilter = MaskFilter.blur(.normal, radius * 0.35),
+          ..color = glowColor.withValues(alpha: glow)
+          ..maskFilter = MaskFilter.blur(.normal, radius * 0.6),
       );
     }
 
@@ -116,7 +117,11 @@ class PokedexLensPainter extends CustomPainter {
         Paint()
           ..shader = RadialGradient(
             center: const Alignment(-0.35, -0.35),
-            colors: [Color.lerp(lens, glowColor, glow)!, lens, lensShade],
+            colors: [
+              Color.lerp(lens, glowColor, glow)!,
+              Color.lerp(lens, glowColor, glow * 0.8)!,
+              Color.lerp(lensShade, lens, glow)!,
+            ],
             stops: const [0, 0.45, 1],
           ).createShader(lensRect),
       )

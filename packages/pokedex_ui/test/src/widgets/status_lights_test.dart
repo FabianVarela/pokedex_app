@@ -38,6 +38,18 @@ void main() {
       );
     });
 
+    testWidgets('keeps the color of the lights that are off', (tester) async {
+      // Act
+      await tester.pumpApp(const StatusLights());
+
+      // Assert
+      final [red, yellow, green] = findLights(tester);
+      expect(red.color!.r, greaterThan(red.color!.g));
+      expect(yellow.color!.g, greaterThan(yellow.color!.b));
+      expect(green.color!.g, greaterThan(green.color!.r));
+      expect(red.color, isNot(AppDevice.light.lightRed));
+    });
+
     testWidgets('turns on the red and the green lights', (tester) async {
       // Arrange
       await tester.pumpApp(const StatusLights(lit: .red));

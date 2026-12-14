@@ -54,6 +54,8 @@ class _Light extends StatelessWidget {
   final bool isOn;
   final double size;
 
+  static const _offShade = 0.3;
+
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
@@ -63,7 +65,7 @@ class _Light extends StatelessWidget {
       decoration: BoxDecoration(
         shape: .circle,
         border: .all(color: edge),
-        color: isOn ? color : Color.lerp(color, edge, 0.6),
+        color: isOn ? color : Color.lerp(color, edge, _offShade),
         boxShadow: <BoxShadow>[
           if (isOn)
             BoxShadow(color: color.withValues(alpha: .8), blurRadius: size),
