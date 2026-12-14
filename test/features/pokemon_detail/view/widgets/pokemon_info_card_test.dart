@@ -1,4 +1,8 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pokedex_app/features/pokemon_detail/pokemon_detail.dart';
+import 'package:pokedex_app/features/pokemon_detail/view/widgets/pokedex_entry_section.dart';
 import 'package:pokedex_app/features/pokemon_detail/view/widgets/pokemon_info_card.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';
@@ -23,7 +27,45 @@ void main() {
     ],
   );
 
+  Future<void> pumpCard(WidgetTester tester, PokedexEntry pokedexEntry) {
+    final audio = MockPokedexAudioCubit();
+    whenListen(
+      audio,
+      const Stream<PokedexAudioState>.empty(),
+      initialState: const PokedexAudioState(),
+    );
+    return tester.pumpApp(
+      BlocProvider<PokedexAudioCubit>.value(
+        value: audio,
+        child: SingleChildScrollView(
+          child: PokemonInfoCard(detail: detail(25), entry: pokedexEntry),
+        ),
+      ),
+    );
+  }
+
   group('PokemonInfoCard', () {
+    testWidgets('shows the entry and the abilities in its language', (
+      tester,
+    ) async {
+      // Act
+      await pumpCard(tester, entry());
+
+      // Assert
+      expect(find.text('Pokédex entry'), findsOneWidget);
+      expect(find.byType(PokedexEntrySection), findsOneWidget);
+      expect(find.text('Elec. Estática'), findsOneWidget);
+    });
+
+    testWidgets('hides the entry when it has no description', (tester) async {
+      // Act
+      await pumpCard(tester, entry(description: null));
+
+      // Assert
+      expect(find.text('Pokédex entry'), findsNothing);
+      expect(find.byType(PokedexEntrySection), findsNothing);
+    });
+
     testWidgets('names the types', (tester) async {
       // Act
       await tester.pumpApp(
