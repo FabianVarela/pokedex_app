@@ -109,6 +109,20 @@ abstract final class AppTheme {
           shape: RoundedRectangleBorder(borderRadius: .circular(radius.pill)),
         ),
       ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: colors.surface,
+        indicatorColor: colors.brand.withValues(alpha: 0.15),
+        iconTheme: WidgetStateProperty.fromMap({
+          WidgetState.selected: IconThemeData(color: colors.brand),
+          WidgetState.any: IconThemeData(color: colors.textSecondary),
+        }),
+      ),
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: colors.surface,
+        indicatorColor: colors.brand.withValues(alpha: 0.15),
+        selectedIconTheme: IconThemeData(color: colors.brand),
+        unselectedIconTheme: IconThemeData(color: colors.textSecondary),
+      ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: colors.brand),
       dividerTheme: DividerThemeData(color: colors.outline, space: 1),
       snackBarTheme: SnackBarThemeData(
