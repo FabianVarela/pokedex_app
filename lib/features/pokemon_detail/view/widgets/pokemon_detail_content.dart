@@ -3,6 +3,7 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:pokedex_app/app/layout/list_detail_scope.dart';
 import 'package:pokedex_app/app/widgets/offline_banner.dart';
 import 'package:pokedex_app/app/widgets/refresh_button.dart';
+import 'package:pokedex_app/features/pokemon_detail/view/widgets/cry_button.dart';
 import 'package:pokedex_app/features/pokemon_detail/view/widgets/favorite_button.dart';
 import 'package:pokedex_app/features/pokemon_detail/view/widgets/pokemon_info_card.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
@@ -17,6 +18,7 @@ class PokemonDetailContent extends StatelessWidget {
     required this.detail,
     required this.isShowingStoredData,
     required this.onRefresh,
+    this.entry,
     super.key,
   });
 
@@ -24,6 +26,9 @@ class PokemonDetailContent extends StatelessWidget {
 
   final PokemonDetail detail;
   final bool isShowingStoredData;
+
+  /// The texts in the language of the app, once loaded.
+  final PokedexEntry? entry;
 
   /// Asks the API again, when the user pulls the information down or, on
   /// the web and desktop, clicks the refresh button.
@@ -33,6 +38,7 @@ class PokemonDetailContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final typeName = (detail.types.firstOrNull ?? PokemonType.unknown).name;
     final onColor = context.typeColors.onColorOf(typeName);
+    final cryUrl = detail.cryUrl;
 
     return Scaffold(
       backgroundColor: context.typeColors.of(typeName),
@@ -49,6 +55,7 @@ class PokemonDetailContent extends StatelessWidget {
               style: context.appTextStyles.subtitle.copyWith(color: onColor),
             ),
           ),
+          if (cryUrl != null) CryButton(url: cryUrl, color: onColor),
           RefreshButton(onRefresh: onRefresh, color: onColor),
           FavoriteButton(pokemon: detail.summary, color: onColor),
         ],
@@ -64,8 +71,16 @@ class PokemonDetailContent extends StatelessWidget {
                 child: LayoutBuilder(
                   builder: (_, constraints) {
                     return constraints.maxWidth >= wideLayoutWidth
-                        ? _WideDetail(detail: detail, onColor: onColor)
-                        : _CompactDetail(detail: detail, onColor: onColor);
+                        ? _WideDetail(
+                            detail: detail,
+                            entry: entry,
+                            onColor: onColor,
+                          )
+                        : _CompactDetail(
+                            detail: detail,
+                            entry: entry,
+                            onColor: onColor,
+                          );
                   },
                 ),
               ),
@@ -78,9 +93,10 @@ class PokemonDetailContent extends StatelessWidget {
 }
 
 class _CompactDetail extends StatelessWidget {
-  const new({required this.detail, required this.onColor});
+  const new({required this.detail, required this.entry, required this.onColor});
 
   final PokemonDetail detail;
+  final PokedexEntry? entry;
   final Color onColor;
 
   @override
@@ -90,7 +106,7 @@ class _CompactDetail extends StatelessWidget {
       child: Column(
         children: <Widget>[
           PokemonArtwork(detail: detail, onColor: onColor, size: 220),
-          PokemonInfoCard(detail: detail),
+          PokemonInfoCard(detail: detail, entry: entry),
         ],
       ),
     );
@@ -98,9 +114,10 @@ class _CompactDetail extends StatelessWidget {
 }
 
 class _WideDetail extends StatelessWidget {
-  const new({required this.detail, required this.onColor});
+  const new({required this.detail, required this.entry, required this.onColor});
 
   final PokemonDetail detail;
+  final PokedexEntry? entry;
   final Color onColor;
 
   @override
@@ -115,7 +132,7 @@ class _WideDetail extends StatelessWidget {
         Expanded(
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            child: PokemonInfoCard(detail: detail),
+            child: PokemonInfoCard(detail: detail, entry: entry),
           ),
         ),
       ],
@@ -139,8 +156,6 @@ class PokemonArtwork extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final artworkUrl = detail.artworkUrl;
-
     return SizedBox.square(
       dimension: size,
       child: Stack(
@@ -151,9 +166,9 @@ class PokemonArtwork extends StatelessWidget {
             color: onColor.withValues(alpha: 0.15),
           ),
           PokemonImage(
-            url: artworkUrl ?? detail.summary.imageUrl,
+            url: detail.artworkUrl ?? detail.summary.imageUrl,
             size: size * 0.85,
-            pixelated: artworkUrl == null,
+            pixelated: detail.artworkUrl == null,
             semanticLabel: PokedexFormat.name(detail.summary.name),
             cacheManager: context.read<BaseCacheManager>(),
           ),
