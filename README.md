@@ -345,13 +345,10 @@ to run in production:
    _How:_ use `FoldSplitView` from [`duo_kit`](https://pub.dev/packages/duo_kit) in `ListDetailShell`, and read
    `FoldGeometry` instead of `MediaQuery` in `ResponsiveContext`, so the breakpoints count the space on each side of the
    hinge.
-2. **Search by localized name.** The names of each species are already stored in every language with the Pokédex
-   entry. _How:_ index them in Drift next to the API name, so the local search finds "Bulbizarre" offline, and show the
-   name in the language of the app as the title of the detail.
-3. **Pokédex device design.** The red shell, the lens and lights, and the data on inset screens. _How:_ a skin over the
+2. **Pokédex device design.** The red shell, the lens and lights, and the data on inset screens. _How:_ a skin over the
    same design tokens in `pokedex_ui` (new `AppColors` and decorations as theme extensions), so the screens and their
    tests stay the same.
-4. **Pokédex assistant.** Describes each Pokémon, answers questions, finds one by description ("blue turtle with
+3. **Pokédex assistant.** Describes each Pokémon, answers questions, finds one by description ("blue turtle with
    cannons") or by a photo of a figure or a card, aloud and by voice. _How:_ a `pokedex_assistant` package with
    [genkit](https://pub.dev/packages/genkit) in hybrid mode:
     - **Models:** Gemini in the cloud through [genkit_firebase_ai](https://pub.dev/packages/genkit_firebase_ai) (no
@@ -366,7 +363,7 @@ to run in production:
       up in the RAG index.
     - **Voice and UI:** [flutter_edge_ai_speech](https://pub.dev/packages/flutter_edge_ai_speech), and
       [mediapipe_audio](https://pub.dev/packages/mediapipe_audio) on the web; answers as native cards through A2UI.
-5. **Ready for production.** Know what fails and ship safely. _How:_
+4. **Ready for production.** Know what fails and ship safely. _How:_
     - **Errors and performance:** [sentry_flutter](https://pub.dev/packages/sentry_flutter), which covers mobile,
       desktop and the web without tying the app to Firebase, wired in `bootstrap` next to `FlutterError.onError` and the
       `BlocObserver`.
