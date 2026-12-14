@@ -44,7 +44,7 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
 
   runApp(
     FoldBridge(
-      child: kDebugMode
+      child: kDebugMode && !kIsWeb
           ? FoldDebugTools(child: await builder())
           : await builder(),
     ),
