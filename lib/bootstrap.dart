@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:developer';
 
+import 'package:duo_kit/debug.dart';
+import 'package:duo_kit/duo_kit.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
@@ -40,6 +42,12 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
           ),
   );
 
-  runApp(await builder());
+  runApp(
+    FoldBridge(
+      child: kDebugMode
+          ? FoldDebugTools(child: await builder())
+          : await builder(),
+    ),
+  );
   FlutterNativeSplash.remove();
 }
