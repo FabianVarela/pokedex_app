@@ -54,6 +54,12 @@ class AppDependencies extends StatelessWidget {
             storage: context.read<PokedexStorage>(),
           ),
         ),
+        RepositoryProvider<PokedexEntryRepository>(
+          create: (context) => CachedPokedexEntryRepository(
+            client: context.read<PokeApiClient>(),
+            storage: context.read<PokedexStorage>(),
+          ),
+        ),
         RepositoryProvider<FavoritesRepository>(
           create: (context) {
             return LocalFavoritesRepository(
