@@ -1,3 +1,5 @@
+import 'dart:ui' show DisplayFeature;
+
 import 'package:duo_kit/duo_kit.dart';
 import 'package:pokedex_app/app/layout/list_detail_scope.dart';
 import 'package:pokedex_app/app/responsive/responsive.dart';
@@ -14,9 +16,9 @@ import 'package:pokedex_ui/pokedex_ui.dart';
 ///
 /// The two panes look like the screens of the Pokédex opened like a book:
 /// each one in its frame on the red shell, with the hinge between them. On
-/// a half open foldable each half of the device is a pane, and the real
-/// fold takes the place of the hinge: the list on the leading half of a
-/// book, or the detail on top of a laptop and the list below.
+/// a foldable each half of the device is a pane, open flat or half open,
+/// and the real fold takes the place of the hinge: the list on the leading
+/// half of a book, or the detail on top of a laptop and the list below.
 class ListDetailShell extends StatelessWidget {
   const new({
     required this.list,
@@ -64,26 +66,87 @@ class _ListDetailPanes extends StatelessWidget {
       child: SafeArea(
         child: Padding(
           padding: .all(context.appSpacing.xs),
-          child: FoldSplitView(
-            first: context.isTabletop ? detailPane : listPane,
-            second: context.isTabletop ? listPane : detailPane,
-            unfoldedBuilder: (_, first, second) {
-              final (list, detail) = context.isTabletop
-                  ? (second, first)
-                  : (first, second);
+          child: _FlatFold(
+            isFoldable:
+                !context.hasFold &&
+                (context.isFoldable || context.hasSystemStrip),
+            width: context.appSpacing.md,
+            child: FoldSplitView(
+              first: context.isTabletop ? detailPane : listPane,
+              second: context.isTabletop ? listPane : detailPane,
+              unfoldedBuilder: (_, first, second) {
+                final (list, detail) = context.isTabletop
+                    ? (second, first)
+                    : (first, second);
 
-              return Row(
-                crossAxisAlignment: .stretch,
-                children: <Widget>[
-                  SizedBox(width: listWidth, child: list),
-                  PokedexHinge(width: context.appSpacing.md),
-                  Expanded(child: detail),
-                ],
-              );
-            },
+                return Row(
+                  crossAxisAlignment: .stretch,
+                  children: <Widget>[
+                    SizedBox(width: listWidth, child: list),
+                    PokedexHinge(width: context.appSpacing.md),
+                    Expanded(child: detail),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Marks where a book shaped foldable lying flat folds, so the panes meet
+/// there as they do while it is half open.
+///
+/// iPhone Duo reports no fold while flat, and folds in the middle of its
+/// window; an Android foldable reports a fold with no width. Either becomes
+/// a hinge [width] wide for the [FoldSplitView] below. A fold across the
+/// window, as on a flip phone, is left as it is.
+///
+/// Whether the device [isFoldable] and lies flat is decided above, where
+/// the [SafeArea] has not taken the strip of iPhone Duo out of the padding.
+class _FlatFold extends StatelessWidget {
+  const new({
+    required this.isFoldable,
+    required this.width,
+    required this.child,
+  });
+
+  final bool isFoldable;
+  final double width;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!isFoldable) return child;
+
+    final data = MediaQuery.of(context);
+    final fold = data.displayFeatures
+        .where((feature) => feature.type == .fold || feature.type == .hinge)
+        .firstOrNull
+        ?.bounds;
+
+    if (fold != null && fold.width > fold.height) return child;
+    final center = fold?.center.dx ?? data.size.width / 2;
+
+    return MediaQuery(
+      data: data.copyWith(
+        displayFeatures: <DisplayFeature>[
+          ...data.displayFeatures,
+          DisplayFeature(
+            bounds: Rect.fromLTWH(
+              center - width / 2,
+              0,
+              width,
+              data.size.height,
+            ),
+            type: .hinge,
+            state: .postureFlat,
+          ),
+        ],
+      ),
+      child: child,
     );
   }
 }
