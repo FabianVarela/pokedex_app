@@ -13,6 +13,7 @@ workspace:
 dependencies:
   bloc: ^9.2.2
   cupertino_ui: ^1.1.8
+  device_info_plus: ^13.3.0
   dio: ^5.11.1
   duo_kit: ^0.2.0
   equatable: ^3.0.0
