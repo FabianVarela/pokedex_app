@@ -26,6 +26,8 @@ import 'package:widgetbook_catalog/widgetbook/use_cases/pokedex_lid.dart'
     as _widgetbook_catalog_widgetbook_use_cases_pokedex_lid;
 import 'package:widgetbook_catalog/widgetbook/use_cases/pokedex_search_field.dart'
     as _widgetbook_catalog_widgetbook_use_cases_pokedex_search_field;
+import 'package:widgetbook_catalog/widgetbook/use_cases/pokedex_shell.dart'
+    as _widgetbook_catalog_widgetbook_use_cases_pokedex_shell;
 import 'package:widgetbook_catalog/widgetbook/use_cases/pokemon_card.dart'
     as _widgetbook_catalog_widgetbook_use_cases_pokemon_card;
 import 'package:widgetbook_catalog/widgetbook/use_cases/stat_bar.dart'
@@ -139,6 +141,16 @@ final directories = <_widgetbook.WidgetbookNode>[
             builder:
                 _widgetbook_catalog_widgetbook_use_cases_pokedex_search_field
                     .searchField,
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookComponent(
+        name: 'PokedexShell',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'default',
+            builder: _widgetbook_catalog_widgetbook_use_cases_pokedex_shell
+                .pokedexShell,
           ),
         ],
       ),
