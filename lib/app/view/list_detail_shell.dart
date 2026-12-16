@@ -1,6 +1,7 @@
-import 'dart:ui' show DisplayFeature;
+import 'dart:ui' show DisplayFeature, DisplayFeatureState;
 
 import 'package:duo_kit/duo_kit.dart';
+import 'package:flutter/services.dart';
 import 'package:pokedex_app/app/layout/list_detail_scope.dart';
 import 'package:pokedex_app/app/responsive/responsive.dart';
 import 'package:pokedex_app/app/widgets/pane_media_query.dart';
@@ -61,33 +62,34 @@ class _ListDetailPanes extends StatelessWidget {
         ? ListDetailShell.largeListWidth
         : ListDetailShell.listWidth;
 
-    return ColoredBox(
-      color: context.appDevice.shell,
-      child: SafeArea(
-        child: Padding(
-          padding: .all(context.appSpacing.xs),
-          child: _FlatFold(
-            isFoldable:
-                !context.hasFold &&
-                (context.isFoldable || context.hasSystemStrip),
-            width: context.appSpacing.md,
-            child: FoldSplitView(
-              first: context.isTabletop ? detailPane : listPane,
-              second: context.isTabletop ? listPane : detailPane,
-              unfoldedBuilder: (_, first, second) {
-                final (list, detail) = context.isTabletop
-                    ? (second, first)
-                    : (first, second);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: .light,
+      child: ColoredBox(
+        color: context.appDevice.shell,
+        child: SafeArea(
+          child: Padding(
+            padding: .all(context.appSpacing.xs),
+            child: _FoldGap(
+              isFoldable: context.isFoldable || context.hasSystemStrip,
+              width: context.appSpacing.md,
+              child: FoldSplitView(
+                first: context.isTabletop ? detailPane : listPane,
+                second: context.isTabletop ? listPane : detailPane,
+                unfoldedBuilder: (_, first, second) {
+                  final (list, detail) = context.isTabletop
+                      ? (second, first)
+                      : (first, second);
 
-                return Row(
-                  crossAxisAlignment: .stretch,
-                  children: <Widget>[
-                    SizedBox(width: listWidth, child: list),
-                    PokedexHinge(width: context.appSpacing.md),
-                    Expanded(child: detail),
-                  ],
-                );
-              },
+                  return Row(
+                    crossAxisAlignment: .stretch,
+                    children: <Widget>[
+                      SizedBox(width: listWidth, child: list),
+                      PokedexHinge(width: context.appSpacing.md),
+                      Expanded(child: detail),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -96,17 +98,17 @@ class _ListDetailPanes extends StatelessWidget {
   }
 }
 
-/// Marks where a book shaped foldable lying flat folds, so the panes meet
-/// there as they do while it is half open.
+/// Keeps a gap of at least [width] between the panes at the fold, flat or
+/// half open, so they do not move when the device folds.
 ///
 /// iPhone Duo reports no fold while flat, and folds in the middle of its
-/// window; an Android foldable reports a fold with no width. Either becomes
-/// a hinge [width] wide for the [FoldSplitView] below. A fold across the
-/// window, as on a flip phone, is left as it is.
+/// window; an Android foldable may report a fold with no width. Either
+/// becomes a fold [width] wide for the [FoldSplitView] below. A flat fold
+/// across the window, as on a flip phone, is left as it is.
 ///
-/// Whether the device [isFoldable] and lies flat is decided above, where
-/// the [SafeArea] has not taken the strip of iPhone Duo out of the padding.
-class _FlatFold extends StatelessWidget {
+/// Whether the device [isFoldable] is decided above, where the [SafeArea]
+/// has not taken the strip of iPhone Duo out of the padding.
+class _FoldGap extends StatelessWidget {
   const new({
     required this.isFoldable,
     required this.width,
@@ -124,25 +126,30 @@ class _FlatFold extends StatelessWidget {
     final data = MediaQuery.of(context);
     final fold = data.displayFeatures
         .where((feature) => feature.type == .fold || feature.type == .hinge)
-        .firstOrNull
-        ?.bounds;
+        .firstOrNull;
 
-    if (fold != null && fold.width > fold.height) return child;
-    final center = fold?.center.dx ?? data.size.width / 2;
+    final bounds =
+        fold?.bounds ??
+        Rect.fromLTWH(data.size.width / 2, 0, 0, data.size.height);
+    final state = fold?.state ?? DisplayFeatureState.postureFlat;
 
+    final isAcross = bounds.width > bounds.height;
+    final isFlatAcross = isAcross && state != .postureHalfOpened;
+
+    if (isFlatAcross || bounds.shortestSide >= width) return child;
     return MediaQuery(
       data: data.copyWith(
         displayFeatures: <DisplayFeature>[
-          ...data.displayFeatures,
+          for (final feature in data.displayFeatures)
+            if (feature != fold) feature,
           DisplayFeature(
-            bounds: Rect.fromLTWH(
-              center - width / 2,
-              0,
-              width,
-              data.size.height,
+            bounds: Rect.fromCenter(
+              center: bounds.center,
+              width: isAcross ? bounds.width : width,
+              height: isAcross ? width : bounds.height,
             ),
-            type: .hinge,
-            state: .postureFlat,
+            type: .fold,
+            state: state,
           ),
         ],
       ),
