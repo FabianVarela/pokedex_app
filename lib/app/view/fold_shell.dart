@@ -16,18 +16,13 @@ import 'package:pokedex_ui/pokedex_ui.dart';
 /// opening the device. The tabs keep their state when the frame comes and
 /// goes, since go_router keys their shell.
 class FoldShell extends StatefulWidget {
-  const new({
-    required this.navigationShell,
-    required this.onSelected,
-    super.key,
-  });
+  const new({required this.navigationShell, super.key});
 
   /// The height below which the rail in the strip of the system shows only
   /// its icons, as the camera and the status take part of it.
   static const _railLabelsHeight = 600.0;
 
   final StatefulNavigationShell navigationShell;
-  final ValueChanged<int> onSelected;
 
   @override
   State<FoldShell> createState() => _FoldShellState();
@@ -74,13 +69,13 @@ class _FoldShellState extends State<FoldShell> {
           navigationBuilder: (context, placement) => switch (placement) {
             .bottom => AppBottomBar(
               selectedIndex: widget.navigationShell.currentIndex,
-              onSelected: _select,
+              onSelected: _goToTab,
               isOnShell: context.isCover,
               trailing: closeSwitch,
             ),
             .left || .right => AppRail(
               selectedIndex: widget.navigationShell.currentIndex,
-              onSelected: _select,
+              onSelected: _goToTab,
               hasLabels:
                   MediaQuery.sizeOf(context).height >=
                   FoldShell._railLabelsHeight,
@@ -93,9 +88,12 @@ class _FoldShellState extends State<FoldShell> {
     );
   }
 
-  void _select(int index) {
+  void _goToTab(int index) {
     _setClosed(false);
-    widget.onSelected(index);
+    widget.navigationShell.goBranch(
+      index,
+      initialLocation: index == widget.navigationShell.currentIndex,
+    );
   }
 
   void _setClosed(bool isClosed) {
