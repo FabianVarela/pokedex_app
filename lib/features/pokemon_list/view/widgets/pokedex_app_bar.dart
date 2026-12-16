@@ -36,7 +36,13 @@ class PokedexAppBar extends StatelessWidget implements PreferredSizeWidget {
         children: <Widget>[
           const _DeviceStatus(),
           SizedBox(width: spacing.sm),
-          Flexible(child: Text(context.l10n.appTitle, overflow: .ellipsis)),
+          Flexible(
+            child: FittedBox(
+              fit: .scaleDown,
+              alignment: .centerStart,
+              child: Text(context.l10n.appTitle),
+            ),
+          ),
           if (!isCompact) ...[
             SizedBox(width: spacing.lg),
             Flexible(
