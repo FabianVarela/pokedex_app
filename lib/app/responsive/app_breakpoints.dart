@@ -1,4 +1,5 @@
 import 'package:duo_kit/duo_kit.dart';
+import 'package:pokedex_app/app/responsive/foldable_device.dart';
 import 'package:pokedex_app/app/widgets/pane_media_query.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';
 
@@ -35,10 +36,6 @@ extension ResponsiveContext on BuildContext {
     return isLarge && _geometry.availableWidth >= AppBreakpoints.extraLarge;
   }
 
-  /// A fold or a hinge that splits the window in two, as on a half open
-  /// foldable.
-  bool get hasFold => _geometry.division != null;
-
   /// A foldable, open or half open: the system reports a fold or a hinge,
   /// even when it lies flat and splits nothing.
   bool get isFoldable {
@@ -52,6 +49,23 @@ extension ResponsiveContext on BuildContext {
   /// A strip on one side that the system keeps for itself, as on iPhone Duo.
   bool get hasSystemStrip {
     return _geometry.strip != null || _geometry.verticalBarEdge != .unspecified;
+  }
+
+  /// The outer display of a closed foldable: the one with a strip on iPhone
+  /// Duo, or a phone sized display without the fold on an Android device
+  /// with a hinge.
+  ///
+  /// The display is checked besides the window, as half of the inner display
+  /// in split screen is as narrow as the cover.
+  bool get isCover => isMobile && (hasSystemStrip || _isAndroidCover);
+
+  bool get _isAndroidCover {
+    if (!FoldableDevice.hasHingeOf(this) || isFoldable) return false;
+
+    final display = View.of(this).display;
+    final shortestSide = display.size.shortestSide / display.devicePixelRatio;
+
+    return shortestSide < AppBreakpoints.tablet;
   }
 
   /// Room for the list and the detail side by side: a large window, or a
