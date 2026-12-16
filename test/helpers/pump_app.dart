@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pokedex_app/app/audio/audio.dart';
 import 'package:pokedex_app/app/cubit/cubit.dart';
+import 'package:pokedex_app/app/responsive/responsive.dart';
 import 'package:pokedex_app/l10n/l10n.dart';
 import 'package:pokedex_domain/pokedex_domain.dart';
 import 'package:pokedex_ui/pokedex_ui.dart';
@@ -157,26 +158,31 @@ extension PumpApp on WidgetTester {
   }
 
   /// Pumps the app with [router], to test navigation, with the
-  /// [verticalBarEdge] a fold bridge would report.
+  /// [verticalBarEdge] a fold bridge would report, on a device that
+  /// [hasHinge] or not.
   Future<void> pumpRouterApp(
     GoRouter router, {
     TestDependencies? dependencies,
     Size size = const Size(400, 800),
     FoldTestPose? pose,
     FoldVerticalBarEdge verticalBarEdge = .unspecified,
+    bool hasHinge = false,
     ThemeData? theme,
   }) {
     _setWindow(size, pose);
     return pumpWidget(
-      FoldBridgeScope(
-        verticalBarEdge: verticalBarEdge,
-        child: (dependencies ?? TestDependencies()).wrap(
-          MaterialApp.router(
-            theme: theme ?? AppTheme.light,
-            localizationsDelegates: appLocalizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            locale: const Locale('en'),
-            routerConfig: router,
+      FoldableDevice(
+        hasHinge: hasHinge,
+        child: FoldBridgeScope(
+          verticalBarEdge: verticalBarEdge,
+          child: (dependencies ?? TestDependencies()).wrap(
+            MaterialApp.router(
+              theme: theme ?? AppTheme.light,
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: const Locale('en'),
+              routerConfig: router,
+            ),
           ),
         ),
       ),

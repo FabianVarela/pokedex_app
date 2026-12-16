@@ -169,15 +169,44 @@ void main() {
       expect(find.byType(PokedexHinge), findsNothing);
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-    testWidgets('meets the panes at the fold of a flat Android foldable', (
-      tester,
-    ) async {
+    for (final state in const [
+      DisplayFeatureState.postureFlat,
+      DisplayFeatureState.postureHalfOpened,
+    ]) {
+      testWidgets('keeps a gap at the fold of Android in ${state.name}', (
+        tester,
+      ) async {
+        // Arrange
+        tester.view.displayFeatures = [
+          DisplayFeature(
+            bounds: const Rect.fromLTWH(600, 0, 0, 768),
+            type: DisplayFeatureType.fold,
+            state: state,
+          ),
+        ];
+
+        // Act
+        await pumpShell(tester, size: const Size(1024, 768));
+
+        // Assert
+        expect(
+          tester.getRect(screenOf('list')).right,
+          moreOrLessEquals(600 - spacing.md / 2),
+        );
+        expect(
+          tester.getRect(screenOf('detail')).left,
+          moreOrLessEquals(600 + spacing.md / 2),
+        );
+      });
+    }
+
+    testWidgets('keeps a gap at the fold of an Android laptop', (tester) async {
       // Arrange
       tester.view.displayFeatures = const [
         DisplayFeature(
-          bounds: Rect.fromLTWH(600, 0, 0, 768),
+          bounds: Rect.fromLTWH(0, 384, 1024, 0),
           type: DisplayFeatureType.fold,
-          state: DisplayFeatureState.postureFlat,
+          state: DisplayFeatureState.postureHalfOpened,
         ),
       ];
 
@@ -186,12 +215,12 @@ void main() {
 
       // Assert
       expect(
-        tester.getRect(screenOf('list')).right,
-        moreOrLessEquals(600 - spacing.md / 2),
+        tester.getRect(screenOf('detail')).bottom,
+        moreOrLessEquals(384 - spacing.md / 2),
       );
       expect(
-        tester.getRect(screenOf('detail')).left,
-        moreOrLessEquals(600 + spacing.md / 2),
+        tester.getRect(screenOf('list')).top,
+        moreOrLessEquals(384 + spacing.md / 2),
       );
     });
 

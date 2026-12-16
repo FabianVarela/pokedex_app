@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -19,6 +20,10 @@ class MockPokedexVoice extends Mock implements PokedexVoice;
 class MockCryPlayer extends Mock implements CryPlayer;
 
 class MockCacheManager extends Mock implements BaseCacheManager;
+
+class MockDeviceInfoPlugin extends Mock implements DeviceInfoPlugin;
+
+class MockAndroidDeviceInfo extends Mock implements AndroidDeviceInfo;
 
 class MockPokemonListCubit extends MockCubit<PokemonListState>
     implements PokemonListCubit;

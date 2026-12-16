@@ -13,21 +13,32 @@ void main() {
     WidgetTester tester,
     MediaQueryData data, {
     FoldVerticalBarEdge verticalBarEdge = .unspecified,
+    bool hasHinge = false,
   }) {
     return tester.pumpWidget(
-      FoldBridgeScope(
-        verticalBarEdge: verticalBarEdge,
-        child: MediaQuery(
-          data: data,
-          child: Builder(
-            builder: (builderContext) {
-              context = builderContext;
-              return const SizedBox();
-            },
+      FoldableDevice(
+        hasHinge: hasHinge,
+        child: FoldBridgeScope(
+          verticalBarEdge: verticalBarEdge,
+          child: MediaQuery(
+            data: data,
+            child: Builder(
+              builder: (builderContext) {
+                context = builderContext;
+                return const SizedBox();
+              },
+            ),
           ),
         ),
       ),
     );
+  }
+
+  void setDisplay(WidgetTester tester, Size size) {
+    tester.view.display
+      ..size = size
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.display.reset);
   }
 
   Future<void> pumpSize(WidgetTester tester, Size size) {
@@ -102,7 +113,6 @@ void main() {
       await pumpSize(tester, const Size(768, 1024));
 
       // Assert
-      expect(context.hasFold, isFalse);
       expect(context.isFoldable, isFalse);
       expect(context.isTabletop, isFalse);
       expect(context.hasSystemStrip, isFalse);
@@ -122,7 +132,6 @@ void main() {
       await pumpData(tester, FoldTestPose.duoHalfOpenedLandscape.data);
 
       // Assert
-      expect(context.hasFold, isTrue);
       expect(context.isFoldable, isTrue);
       expect(context.isTabletop, isFalse);
       expect(context.hasDetailPane, isTrue);
@@ -154,7 +163,6 @@ void main() {
       );
 
       // Assert
-      expect(context.hasFold, isFalse);
       expect(context.isFoldable, isTrue);
       expect(context.isLarge, isFalse);
       expect(context.hasDetailPane, isTrue);
@@ -194,6 +202,75 @@ void main() {
       // Assert
       expect(context.hasSystemStrip, isTrue);
       expect(context.isMobile, isTrue);
+    });
+
+    testWidgets('finds the cover of an Android device with a hinge', (
+      tester,
+    ) async {
+      // Arrange
+      setDisplay(tester, const Size(443, 970));
+
+      // Act
+      await pumpData(
+        tester,
+        const MediaQueryData(size: Size(443, 970)),
+        hasHinge: true,
+      );
+
+      // Assert
+      expect(context.isCover, isTrue);
+    });
+
+    testWidgets('has no cover on a phone without a hinge', (tester) async {
+      // Arrange
+      setDisplay(tester, const Size(443, 970));
+
+      // Act
+      await pumpSize(tester, const Size(443, 970));
+
+      // Assert
+      expect(context.isCover, isFalse);
+    });
+
+    testWidgets('has no cover in split screen on the inner display', (
+      tester,
+    ) async {
+      // Arrange
+      setDisplay(tester, const Size(852, 883));
+
+      // Act
+      await pumpData(
+        tester,
+        const MediaQueryData(size: Size(420, 883)),
+        hasHinge: true,
+      );
+
+      // Assert
+      expect(context.isCover, isFalse);
+    });
+
+    testWidgets('has no cover on an open flip phone', (tester) async {
+      // Arrange
+      setDisplay(tester, const Size(412, 1004));
+
+      // Act
+      await pumpData(
+        tester,
+        const MediaQueryData(
+          size: Size(412, 1004),
+          displayFeatures: [
+            DisplayFeature(
+              bounds: Rect.fromLTWH(0, 502, 412, 0),
+              type: DisplayFeatureType.fold,
+              state: DisplayFeatureState.postureFlat,
+            ),
+          ],
+        ),
+        hasHinge: true,
+      );
+
+      // Assert
+      expect(context.isCover, isFalse);
     });
   });
 }

@@ -1,9 +1,13 @@
+import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
+
 import 'package:duo_kit/duo_kit.dart';
 import 'package:duo_kit/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pokedex_app/app/router/app_router.dart';
+import 'package:pokedex_app/app/view/app_shell.dart';
+import 'package:pokedex_app/app/view/fold_shell.dart';
 import 'package:pokedex_app/app/widgets/select_pokemon_view.dart';
 import 'package:pokedex_app/features/favorites/favorites.dart';
 import 'package:pokedex_app/features/not_found/not_found.dart';
@@ -23,6 +27,7 @@ void main() {
     Size size = const Size(400, 800),
     FoldTestPose? pose,
     FoldVerticalBarEdge verticalBarEdge = .unspecified,
+    bool hasHinge = false,
   }) async {
     await tester.pumpRouterApp(
       AppRouter.create(initialLocation: initialLocation),
@@ -30,6 +35,7 @@ void main() {
       size: size,
       pose: pose,
       verticalBarEdge: verticalBarEdge,
+      hasHinge: hasHinge,
     );
     await tester.pump();
   }
@@ -477,6 +483,107 @@ void main() {
       // Assert
       expect(find.byType(PokedexLid), findsNothing);
       expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    });
+  });
+
+  group('AppShell on an Android foldable', () {
+    const inner = Size(852, 883);
+    const cover = Size(443, 970);
+    const fold = DisplayFeature(
+      bounds: Rect.fromLTWH(426, 0, 0, 883),
+      type: DisplayFeatureType.fold,
+      state: DisplayFeatureState.postureFlat,
+    );
+
+    void setDisplay(WidgetTester tester, Size size) {
+      tester.view.display
+        ..size = size
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.display.reset);
+    }
+
+    testWidgets('lays the rail on the red shell when open', (tester) async {
+      // Arrange
+      setDisplay(tester, inner);
+      tester.view.displayFeatures = const [fold];
+
+      // Act
+      await pumpRouter(tester, size: inner, hasHinge: true);
+
+      // Assert
+      final theme = NavigationRailTheme.of(
+        tester.element(find.byType(NavigationRail)),
+      );
+      expect(theme.backgroundColor, AppDevice.light.shell);
+      expect(find.byType(VerticalDivider), findsNothing);
+      expect(find.byType(InsetScreen), findsNWidgets(2));
+      expect(find.byType(Switch), findsNothing);
+    });
+
+    testWidgets('frames the cover with the bar on the shell', (tester) async {
+      // Arrange
+      setDisplay(tester, cover);
+
+      // Act
+      await pumpRouter(tester, size: cover, hasHinge: true);
+
+      // Assert
+      final theme = NavigationBarTheme.of(
+        tester.element(find.byType(NavigationBar)),
+      );
+      expect(theme.backgroundColor, AppDevice.light.shell);
+      expect(find.byType(InsetScreen), findsOneWidget);
+    });
+
+    testWidgets('closes and opens the lid over the cover', (tester) async {
+      // Arrange
+      setDisplay(tester, cover);
+      await pumpRouter(tester, size: cover, hasHinge: true);
+
+      // Act
+      await tester.tap(find.byType(Switch));
+      await settleTransition(tester);
+      final closedLids = find.byType(PokedexLid).evaluate().length;
+      await tester.tap(find.byType(PokedexLid));
+      await settleTransition(tester);
+
+      // Assert
+      expect(closedLids, 1);
+      expect(find.byType(PokedexLid), findsNothing);
+    });
+
+    testWidgets('changes the shell and keeps the tabs when it opens', (
+      tester,
+    ) async {
+      // Arrange
+      setDisplay(tester, cover);
+      await pumpRouter(tester, size: cover, hasHinge: true);
+      final tabs = tester.state(find.byType(StatefulNavigationShell));
+
+      // Act
+      setDisplay(tester, inner);
+      tester.view
+        ..displayFeatures = const [fold]
+        ..physicalSize = inner;
+      await settleTransition(tester);
+
+      // Assert
+      expect(find.byType(FoldShell), findsNothing);
+      expect(find.byType(AppShell), findsOneWidget);
+      expect(tester.state(find.byType(StatefulNavigationShell)), same(tabs));
+    });
+
+    testWidgets('keeps the plain design on a phone', (tester) async {
+      // Arrange
+      setDisplay(tester, cover);
+
+      // Act
+      await pumpRouter(tester, size: cover);
+
+      // Assert
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(InsetScreen), findsNothing);
+      expect(find.byType(Switch), findsNothing);
     });
   });
 }
