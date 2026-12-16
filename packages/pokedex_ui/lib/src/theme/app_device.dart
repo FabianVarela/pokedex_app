@@ -10,6 +10,15 @@ class const AppDevice({
   /// The shaded edges of the shell, such as the hinge.
   required final Color shellEdge,
 
+  /// Icons and texts on the shell.
+  required final Color onShell,
+
+  /// Icons on the shell that are not selected.
+  required final Color onShellMuted,
+
+  /// Behind the selected destination on the shell.
+  required final Color shellIndicator,
+
   /// The frame around each screen.
   required final Color bezel,
 
@@ -32,6 +41,9 @@ class const AppDevice({
   static const light = AppDevice(
     shell: ColorTokens.pokedexRed,
     shellEdge: ColorTokens.pokedexRedDeep,
+    onShell: ColorTokens.white,
+    onShellMuted: ColorTokens.white75,
+    shellIndicator: ColorTokens.white20,
     bezel: ColorTokens.gray100,
     screenBorder: ColorTokens.gray900,
     lens: ColorTokens.lensBlue,
@@ -46,6 +58,9 @@ class const AppDevice({
   static const dark = AppDevice(
     shell: ColorTokens.pokedexRedDark,
     shellEdge: ColorTokens.pokedexRedNight,
+    onShell: ColorTokens.white,
+    onShellMuted: ColorTokens.white75,
+    shellIndicator: ColorTokens.white20,
     bezel: ColorTokens.night600,
     screenBorder: ColorTokens.black,
     lens: ColorTokens.lensBlue,
@@ -61,6 +76,9 @@ class const AppDevice({
   AppDevice copyWith({
     Color? shell,
     Color? shellEdge,
+    Color? onShell,
+    Color? onShellMuted,
+    Color? shellIndicator,
     Color? bezel,
     Color? screenBorder,
     Color? lens,
@@ -74,6 +92,9 @@ class const AppDevice({
     return AppDevice(
       shell: shell ?? this.shell,
       shellEdge: shellEdge ?? this.shellEdge,
+      onShell: onShell ?? this.onShell,
+      onShellMuted: onShellMuted ?? this.onShellMuted,
+      shellIndicator: shellIndicator ?? this.shellIndicator,
       bezel: bezel ?? this.bezel,
       screenBorder: screenBorder ?? this.screenBorder,
       lens: lens ?? this.lens,
@@ -92,6 +113,9 @@ class const AppDevice({
     return AppDevice(
       shell: Color.lerp(shell, other.shell, t)!,
       shellEdge: Color.lerp(shellEdge, other.shellEdge, t)!,
+      onShell: Color.lerp(onShell, other.onShell, t)!,
+      onShellMuted: Color.lerp(onShellMuted, other.onShellMuted, t)!,
+      shellIndicator: Color.lerp(shellIndicator, other.shellIndicator, t)!,
       bezel: Color.lerp(bezel, other.bezel, t)!,
       screenBorder: Color.lerp(screenBorder, other.screenBorder, t)!,
       lens: Color.lerp(lens, other.lens, t)!,

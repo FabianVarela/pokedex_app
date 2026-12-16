@@ -19,6 +19,8 @@ abstract final class ColorTokens {
   static const lightGreen = Color(0xFF3DDC84);
 
   static const white = Color(0xFFFFFFFF);
+  static const white75 = Color(0xBFFFFFFF);
+  static const white20 = Color(0x33FFFFFF);
   static const gray50 = Color(0xFFEFEFEF);
   static const gray100 = Color(0xFFE0E0E0);
   static const gray500 = Color(0xFF666666);
