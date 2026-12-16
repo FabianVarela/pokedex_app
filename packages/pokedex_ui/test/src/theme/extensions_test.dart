@@ -63,6 +63,9 @@ void main() {
         [
           result.shell,
           result.shellEdge,
+          result.onShell,
+          result.onShellMuted,
+          result.shellIndicator,
           result.bezel,
           result.screenBorder,
           result.lens,
@@ -76,6 +79,9 @@ void main() {
         [
           AppDevice.light.shell,
           AppDevice.light.shellEdge,
+          AppDevice.light.onShell,
+          AppDevice.light.onShellMuted,
+          AppDevice.light.shellIndicator,
           AppDevice.light.bezel,
           AppDevice.light.screenBorder,
           AppDevice.light.lens,
