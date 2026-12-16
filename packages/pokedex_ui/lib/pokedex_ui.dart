@@ -25,6 +25,7 @@ export 'src/widgets/pokedex_hinge.dart';
 export 'src/widgets/pokedex_lens.dart';
 export 'src/widgets/pokedex_lid.dart';
 export 'src/widgets/pokedex_search_field.dart';
+export 'src/widgets/pokedex_shell.dart';
 export 'src/widgets/pokemon_card.dart';
 export 'src/widgets/pokemon_card_skeleton.dart';
 export 'src/widgets/pokemon_image.dart';
