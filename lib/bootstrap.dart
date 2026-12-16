@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer';
 
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:duo_kit/debug.dart';
 import 'package:duo_kit/duo_kit.dart';
 import 'package:flutter/foundation.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:pokedex_app/app/responsive/foldable_device.dart';
 
 class const AppBlocObserver() extends BlocObserver {
   @override
@@ -43,10 +45,16 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
   );
 
   runApp(
-    FoldBridge(
-      child: kDebugMode && !kIsWeb
-          ? FoldDebugTools(initiallyShowsOverlay: false, child: await builder())
-          : await builder(),
+    FoldableDevice(
+      hasHinge: await FoldableDevice.readHinge(DeviceInfoPlugin()),
+      child: FoldBridge(
+        child: kDebugMode && !kIsWeb
+            ? FoldDebugTools(
+                initiallyShowsOverlay: false,
+                child: await builder(),
+              )
+            : await builder(),
+      ),
     ),
   );
   FlutterNativeSplash.remove();
