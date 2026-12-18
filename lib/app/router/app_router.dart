@@ -1,9 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
-import 'package:pokedex_app/app/responsive/responsive.dart';
+import 'package:pokedex_app/app/layout/list_detail_scope.dart';
+import 'package:pokedex_app/app/responsive/app_breakpoints.dart';
 import 'package:pokedex_app/app/router/app_routes.dart';
 import 'package:pokedex_app/app/router/screen_page.dart';
 import 'package:pokedex_app/app/view/app_shell.dart';
+import 'package:pokedex_app/app/view/fold_shell.dart';
 import 'package:pokedex_app/app/view/list_detail_shell.dart';
 import 'package:pokedex_app/features/favorites/favorites.dart';
 import 'package:pokedex_app/features/not_found/not_found.dart';
@@ -27,7 +29,10 @@ abstract final class AppRouter {
       initialLocation: initialLocation,
       routes: <RouteBase>[
         StatefulShellRoute.indexedStack(
-          builder: (_, _, navigationShell) {
+          builder: (context, _, navigationShell) {
+            if (context.hasSystemStrip || context.isCover) {
+              return FoldShell(navigationShell: navigationShell);
+            }
             return AppShell(navigationShell: navigationShell);
           },
           branches: <StatefulShellBranch>[
@@ -51,7 +56,7 @@ abstract final class AppRouter {
                           path: AppRoutes.pokemonPattern,
                           pageBuilder: (context, state) => ScreenPage<void>(
                             key: state.pageKey,
-                            animated: !context.isLarge,
+                            animated: !ListDetailScope.isTwoPaneOf(context),
                             child: PokemonDetailPage(
                               key: ValueKey(state.matchedLocation),
                               id: _getId(state)!,
@@ -84,7 +89,7 @@ abstract final class AppRouter {
                           path: AppRoutes.pokemonPattern,
                           pageBuilder: (context, state) => ScreenPage<void>(
                             key: state.pageKey,
-                            animated: !context.isLarge,
+                            animated: !ListDetailScope.isTwoPaneOf(context),
                             child: PokemonDetailPage(
                               key: ValueKey(state.matchedLocation),
                               id: _getId(state)!,

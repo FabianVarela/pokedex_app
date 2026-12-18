@@ -22,12 +22,13 @@ void main() {
     bool isTwoPane = false,
     Size size = const Size(400, 900),
     RefreshCallback? onRefresh,
+    PokedexAudioState audioState = const PokedexAudioState(),
   }) {
     final audio = MockPokedexAudioCubit();
     whenListen(
       audio,
       const Stream<PokedexAudioState>.empty(),
-      initialState: const PokedexAudioState(),
+      initialState: audioState,
     );
     return tester.pumpApp(
       BlocProvider<PokedexAudioCubit>.value(
@@ -47,6 +48,31 @@ void main() {
   }
 
   group('PokemonDetailContent', () {
+    testWidgets('keeps the lens off while it is silent', (tester) async {
+      // Act
+      await pumpContent(tester);
+
+      // Assert
+      final lens = tester.widget<PokedexLens>(find.byType(PokedexLens));
+      expect(lens.isActive, isFalse);
+    });
+
+    for (final audio in PokedexAudio.values) {
+      testWidgets('lights the lens while it plays the ${audio.name}', (
+        tester,
+      ) async {
+        // Act
+        await pumpContent(
+          tester,
+          audioState: PokedexAudioState(playing: audio),
+        );
+
+        // Assert
+        final lens = tester.widget<PokedexLens>(find.byType(PokedexLens));
+        expect(lens.isActive, isTrue);
+      });
+    }
+
     testWidgets('titles the detail with the name and the number', (
       tester,
     ) async {

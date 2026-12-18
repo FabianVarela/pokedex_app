@@ -3,6 +3,7 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:pokedex_app/app/layout/list_detail_scope.dart';
 import 'package:pokedex_app/app/widgets/offline_banner.dart';
 import 'package:pokedex_app/app/widgets/refresh_button.dart';
+import 'package:pokedex_app/features/pokemon_detail/cubit/cubit.dart';
 import 'package:pokedex_app/features/pokemon_detail/view/widgets/cry_button.dart';
 import 'package:pokedex_app/features/pokemon_detail/view/widgets/favorite_button.dart';
 import 'package:pokedex_app/features/pokemon_detail/view/widgets/pokemon_info_card.dart';
@@ -47,7 +48,23 @@ class PokemonDetailContent extends StatelessWidget {
         foregroundColor: onColor,
         automaticallyImplyLeading: !ListDetailScope.isTwoPaneOf(context),
         titleTextStyle: context.appTextStyles.headline.copyWith(color: onColor),
-        title: Text(PokedexFormat.name(detail.summary.name)),
+        title: Row(
+          spacing: context.appSpacing.xs,
+          children: <Widget>[
+            PokedexLens(
+              size: 28,
+              isActive: context.select<PokedexAudioCubit, bool>(
+                (cubit) => cubit.state.playing != null,
+              ),
+            ),
+            Flexible(
+              child: Text(
+                PokedexFormat.name(detail.summary.name),
+                overflow: .ellipsis,
+              ),
+            ),
+          ],
+        ),
         actions: <Widget>[
           Center(
             child: Text(
