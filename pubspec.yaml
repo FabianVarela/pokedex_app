@@ -24,7 +24,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   flutter_native_splash: ^2.4.8
-  flutter_soloud: ^5.6.0
+  flutter_soloud: ^5.6.1
   flutter_tts_plus: ^1.0.0
   flutter_web_plugins:
     sdk: flutter
